@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070d21">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Students Assessment Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============ THEMES ============ */
+:root,[data-theme=midnight]{--bg:#070d21;--surface:#0e1a3d;--card:rgba(255,255,255,.045);--card2:rgba(255,255,255,.085);--line:rgba(140,175,255,.16);--tx:#e9efff;--mut:#8c9fcc;--inp:rgba(4,9,26,.55);--p1:#5b8cff;--p2:#2b64f5;--pon:#fff;--pglow:rgba(70,120,255,.5);--mint:#34d399;--coral:#fb7185;--sun:#fbbf24;--sky:#38bdf8;--vio:#a78bfa;--g1:rgba(60,110,255,.30);--g2:rgba(34,211,238,.14);--g3:rgba(167,139,250,.16);--r:20px;color-scheme:dark}
+[data-theme=aurora]{--bg:#120f26;--surface:#1c1740;--card:rgba(255,255,255,.07);--card2:rgba(255,255,255,.11);--line:rgba(255,255,255,.13);--tx:#f6f2ff;--mut:#b4abd6;--inp:rgba(0,0,0,.28);--p1:#ffd166;--p2:#ffa94d;--pon:#2a1a00;--pglow:rgba(255,170,60,.4);--mint:#2ee6a6;--coral:#ff6b6b;--sun:#ffd166;--sky:#4cc9f0;--vio:#9b6bff;--g1:rgba(255,107,107,.28);--g2:rgba(155,107,255,.32);--g3:rgba(76,201,240,.18)}
+[data-theme=daylight]{--bg:#f2f5fb;--surface:#fff;--card:#fff;--card2:#edf1fa;--line:rgba(20,40,90,.12);--tx:#0f1b3d;--mut:#5b6b8f;--inp:#f2f5fb;--p1:#3b74ff;--p2:#2152e0;--pon:#fff;--pglow:rgba(50,100,255,.35);--mint:#059669;--coral:#e11d48;--sun:#b45309;--sky:#0284c7;--vio:#6d4ce0;--g1:rgba(80,130,255,.16);--g2:rgba(34,211,238,.12);--g3:rgba(167,139,250,.12);color-scheme:light}
+[data-theme=daylight] .card{box-shadow:0 2px 10px rgba(20,40,90,.06)}
+[data-theme=daylight] .top,[data-theme=daylight] .nav{background:rgba(255,255,255,.85)}
+[data-theme=daylight] .login-card{background:#fff;box-shadow:0 30px 80px rgba(20,40,90,.15)}
+[data-theme=daylight] .hero{background:linear-gradient(135deg,#e7efff,#f1ebff)}
+
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;font-size:15.5px;line-height:1.5;overflow-x:hidden;transition:background .3s,color .3s}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(640px 420px at 6% -8%,var(--g1),transparent 70%),radial-gradient(720px 520px at 104% 6%,var(--g3),transparent 70%),radial-gradient(640px 520px at 45% 115%,var(--g2),transparent 70%)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:46px 46px;opacity:.38;-webkit-mask-image:radial-gradient(ellipse 80% 55% at 50% 0%,#000,transparent);mask-image:radial-gradient(ellipse 80% 55% at 50% 0%,#000,transparent)}
+h1,h2,h3,h4,.fd{font-family:'Sora','Plus Jakarta Sans',sans-serif;font-weight:600;letter-spacing:-.01em}
+h1{font-size:1.85rem}h2{font-size:1.2rem}h3{font-size:1.02rem}
+button,input,select,textarea{font:inherit;color:inherit}
+svg.i{width:1.25em;height:1.25em;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-.22em}
+.mut{color:var(--mut)}.sm{font-size:.86rem}.xs{font-size:.74rem}.b{font-weight:700}.c{text-align:center}
+.row{display:flex;align-items:center;gap:.7rem}.wrap{flex-wrap:wrap}.sp{flex:1}.col{display:flex;flex-direction:column;gap:.7rem}
+.grid{display:grid;gap:.9rem}.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}.g4{grid-template-columns:repeat(2,1fr)}
+@media(min-width:760px){.g4{grid-template-columns:repeat(4,1fr)}}
+.hide{display:none!important}
+#app{min-height:100vh}
+/* cards */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1.05rem;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.card.hov{transition:transform .18s,border-color .18s,background .18s}.card.hov:hover{transform:translateY(-2px);border-color:var(--p1)}
+.pop{animation:pop .5s cubic-bezier(.2,1,.3,1) both}
+@keyframes pop{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.fade{animation:fade .3s both}@keyframes fade{from{opacity:0}to{opacity:1}}
+/* buttons */
+.btn{border:0;cursor:pointer;font-weight:700;font-size:.92rem;padding:.74rem 1.25rem;border-radius:14px;color:var(--pon);background:linear-gradient(135deg,var(--p1),var(--p2));box-shadow:0 10px 24px -8px var(--pglow),inset 0 1px 0 rgba(255,255,255,.28);transition:transform .12s,filter .15s,box-shadow .15s;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;text-decoration:none;white-space:nowrap}
+.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}.btn:active{transform:scale(.97)}
+.btn.mint{background:linear-gradient(135deg,#4ade9f,#10b981);color:#032d1e;box-shadow:0 10px 24px -8px rgba(16,185,129,.55),inset 0 1px 0 rgba(255,255,255,.3)}
+.btn.coral{background:linear-gradient(135deg,#fb8a9a,#f43f5e);color:#fff;box-shadow:0 10px 24px -8px rgba(244,63,94,.5),inset 0 1px 0 rgba(255,255,255,.3)}
+.btn.vio{background:linear-gradient(135deg,#b79bff,#7c5cf0);color:#fff;box-shadow:0 10px 24px -8px rgba(124,92,240,.55),inset 0 1px 0 rgba(255,255,255,.3)}
+.btn.ghost{background:var(--card);color:var(--tx);box-shadow:none;border:1px solid var(--line)}.btn.ghost:hover{background:var(--card2)}
+.btn.sm{padding:.45rem .85rem;font-size:.8rem;border-radius:11px}
+.btn.block{width:100%}.btn[disabled]{opacity:.45;pointer-events:none}
+.ibtn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;display:grid;place-items:center;color:var(--tx);transition:.15s;flex:none}
+.ibtn:hover{background:var(--card2);border-color:var(--p1)}.ibtn:active{transform:scale(.92)}
+/* inputs */
+label.f{display:flex;flex-direction:column;gap:.38rem;font-weight:700;font-size:.82rem;color:var(--mut)}
+input,select,textarea{width:100%;background:var(--inp);border:1.5px solid var(--line);border-radius:13px;padding:.72rem .95rem;outline:0;transition:border .15s,box-shadow .15s;font-weight:600}
+input:focus,select:focus,textarea:focus{border-color:var(--p1);box-shadow:0 0 0 4px color-mix(in srgb,var(--p1) 22%,transparent)}
+select option{background:var(--surface);color:var(--tx)}
+textarea{resize:vertical;min-height:84px}
+input[type=checkbox],input[type=radio]{width:21px;height:21px;accent-color:var(--p1);flex:none}
+.pin{letter-spacing:.7em;text-align:center;font-size:1.5rem;font-family:'Sora',sans-serif;padding-left:1.2em}
+/* chips, pills */
+.pill{display:inline-flex;align-items:center;gap:.3rem;padding:.18rem .65rem;border-radius:99px;font-size:.72rem;font-weight:700;background:var(--card2);border:1px solid var(--line)}
+.pill.live{background:color-mix(in srgb,var(--mint) 16%,transparent);color:var(--mint);border-color:color-mix(in srgb,var(--mint) 40%,transparent)}
+.pill.draft{color:var(--sun)}.pill.closed{color:var(--mut)}.pill.bad{background:color-mix(in srgb,var(--coral) 15%,transparent);color:var(--coral);border-color:color-mix(in srgb,var(--coral) 40%,transparent)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mint);animation:ping 1.6s infinite;display:inline-block}
+@keyframes ping{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--mint) 70%,transparent)}70%,100%{box-shadow:0 0 0 9px transparent}}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--inp);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px}
+.seg button{border:0;background:transparent;cursor:pointer;padding:.55rem;border-radius:10px;font-weight:700;color:var(--mut);display:flex;align-items:center;justify-content:center;gap:.4rem;font-size:.9rem}
+.seg button.on{background:linear-gradient(135deg,var(--p1),var(--p2));color:var(--pon);box-shadow:0 6px 16px -6px var(--pglow)}
+.seg button.bad.on{background:linear-gradient(135deg,#fb8a9a,#f43f5e);color:#fff}.seg button.ok.on{background:linear-gradient(135deg,#4ade9f,#10b981);color:#032d1e}.seg button.warn.on{background:linear-gradient(135deg,#fde68a,#fbbf24);color:#3a2600}
+.chips{display:flex;gap:.45rem;overflow-x:auto;padding-bottom:.3rem;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:99px;padding:.38rem .9rem;font-weight:700;font-size:.82rem;cursor:pointer;white-space:nowrap;color:var(--mut);transition:.15s}
+.chip:hover{border-color:var(--p1)}.chip.on{background:linear-gradient(135deg,var(--p1),var(--p2));color:var(--pon);border-color:transparent}
+.av{border-radius:50%;display:grid;place-items:center;font-family:'Sora',sans-serif;font-weight:700;color:#10183a;flex:none}
+.ci{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--c,var(--p1)) 16%,transparent);color:var(--c,var(--p1));flex:none}
+.ci svg{width:20px;height:20px}
+/* login */
+.login{min-height:100vh;display:grid;place-items:center;padding:1.2rem}
+.login-wrap{width:100%;max-width:1060px;display:grid;gap:2rem;align-items:center}
+@media(min-width:900px){.login-wrap{grid-template-columns:1.1fr 430px}}
+.brand{display:none}
+@media(min-width:900px){.brand{display:flex;flex-direction:column;gap:1.4rem}}
+.brand h1{font-size:3rem;line-height:1.08}
+.brand h1 span{background:linear-gradient(135deg,var(--p1),var(--sky));-webkit-background-clip:text;background-clip:text;color:transparent}
+.feat{display:flex;gap:.9rem;align-items:center}
+.login-card{width:100%;padding:1.7rem;border-radius:28px;background:var(--card);border:1px solid var(--line);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);display:flex;flex-direction:column;gap:1.05rem;box-shadow:0 30px 80px -30px rgba(0,0,0,.6)}
+.logo{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;background:linear-gradient(135deg,var(--p1),var(--vio));color:#fff;box-shadow:0 14px 34px -10px var(--pglow)}
+.logo svg{width:32px;height:32px}
+.demo{border:1.5px dashed color-mix(in srgb,var(--sun) 55%,transparent);border-radius:14px;padding:.7rem .9rem;font-size:.8rem;color:var(--sun);background:color-mix(in srgb,var(--sun) 8%,transparent)}
+.demo button{border:0;background:color-mix(in srgb,var(--sun) 20%,transparent);color:var(--sun);border-radius:8px;padding:.15rem .5rem;font-weight:700;cursor:pointer;margin:.15rem .1rem}
+/* shells */
+.top{position:sticky;top:0;z-index:20;padding:.65rem 1rem;background:color-mix(in srgb,var(--bg) 76%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+.top .in{max-width:1100px;margin:auto;display:flex;align-items:center;gap:.65rem}
+.mini-logo{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--p1),var(--vio));color:#fff;flex:none}
+.mini-logo svg{width:20px;height:20px}
+main{max-width:1100px;margin:auto;padding:1.1rem 1rem 7rem}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:.45rem .5rem calc(.45rem + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 84%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--line);display:flex;justify-content:center;gap:.15rem}
+.nav button{flex:1;max-width:120px;border:0;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;padding:.45rem .2rem;border-radius:14px;color:var(--mut);font-weight:700;font-size:.66rem;position:relative;transition:.15s}
+.nav button svg{width:22px;height:22px;transition:transform .2s}
+.nav button:hover{color:var(--tx)}
+.nav button.on{color:var(--p1);background:color-mix(in srgb,var(--p1) 14%,transparent)}.nav button.on svg{transform:translateY(-1px) scale(1.1)}
+[data-theme=aurora] .nav button.on{color:var(--sun)}
+.nav .badge{position:absolute;top:2px;right:24%;background:var(--coral);color:#fff;border-radius:99px;font-size:.6rem;padding:0 .35rem;font-weight:800}
+@media(min-width:980px){
+ .nav{top:0;bottom:0;right:auto;left:0;width:92px;flex-direction:column;justify-content:flex-start;padding-top:5rem;border-top:0;border-right:1px solid var(--line)}
+ .nav button{flex:none;max-width:none;padding:.7rem .2rem}
+ body.has-nav .top,body.has-nav main{margin-left:92px}
+ body.has-nav .top .in,body.has-nav main{max-width:1000px}
+}
+/* sections */
+.sec{display:flex;align-items:center;gap:.6rem;margin:1.5rem 0 .7rem}.sec h2{flex:1}
+.hero{background:linear-gradient(135deg,color-mix(in srgb,var(--p1) 26%,transparent),color-mix(in srgb,var(--vio) 22%,transparent));border:1px solid var(--line);border-radius:26px;padding:1.3rem;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--p1) 40%,transparent),transparent 70%)}
+.stat{padding:.9rem 1rem;display:flex;gap:.75rem;align-items:center}.stat .n{font-family:'Sora',sans-serif;font-size:1.5rem;font-weight:600;line-height:1.1}.stat .l{font-size:.74rem;color:var(--mut);font-weight:700}
+.qcard{position:relative;overflow:hidden;padding-inline-start:1.4rem}.qcard::before{content:"";position:absolute;inset:0 auto 0 0;width:5px;background:var(--ac,var(--p1))}
+.ring{--p:0;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--ac,var(--mint)) calc(var(--p)*1%),var(--card2) 0);flex:none}
+.ring i{font-style:normal;width:calc(100% - 12px);height:calc(100% - 12px);border-radius:50%;background:var(--surface);display:grid;place-items:center;font-weight:800;font-size:.82rem;font-family:'Sora',sans-serif}
+.bar{height:8px;border-radius:99px;background:var(--card2);overflow:hidden}.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--p1),var(--sky));transition:width .6s}
+.stars{letter-spacing:2px;color:var(--sun)}
+.seat{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:.76rem;border:1.5px solid var(--line);background:var(--card);color:var(--mut);transition:.3s}
+.seat.done{background:linear-gradient(135deg,#4ade9f,#10b981);color:#032d1e;border-color:transparent;box-shadow:0 6px 16px -6px rgba(16,185,129,.6)}
+.tbl{width:100%;border-collapse:separate;border-spacing:0 6px}
+.tbl th{font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);text-align:start;padding:.2rem .7rem}
+.tbl td{background:var(--card);padding:.6rem .7rem;border-block:1px solid var(--line)}
+.tbl td:first-child{border-inline-start:1px solid var(--line);border-start-start-radius:14px;border-end-start-radius:14px}
+.tbl td:last-child{border-inline-end:1px solid var(--line);border-start-end-radius:14px;border-end-end-radius:14px}
+.scroll{overflow-x:auto}
+/* calendar */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal .d{aspect-ratio:1;border-radius:11px;display:grid;place-items:center;font-size:.8rem;font-weight:700;background:var(--card);border:1px solid var(--line);color:var(--mut)}
+.cal .d.P{background:color-mix(in srgb,var(--mint) 22%,transparent);color:var(--mint);border-color:color-mix(in srgb,var(--mint) 45%,transparent)}
+.cal .d.A{background:color-mix(in srgb,var(--coral) 20%,transparent);color:var(--coral);border-color:color-mix(in srgb,var(--coral) 45%,transparent)}
+.cal .d.L{background:color-mix(in srgb,var(--sun) 20%,transparent);color:var(--sun);border-color:color-mix(in srgb,var(--sun) 45%,transparent)}
+.cal .h{text-align:center;font-size:.68rem;font-weight:800;color:var(--mut);text-transform:uppercase}
+/* modal */
+#modal{position:fixed;inset:0;z-index:100;display:none;place-items:center;padding:1rem;background:rgba(4,8,22,.68);backdrop-filter:blur(6px)}
+#modal.on{display:grid;animation:fade .2s}
+.sheet{width:100%;max-width:520px;max-height:90vh;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:26px;padding:1.3rem;animation:pop .35s cubic-bezier(.2,1,.3,1) both;box-shadow:0 40px 100px -20px rgba(0,0,0,.6)}
+.sheet.wide{max-width:760px}
+#toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%) translateY(30px);z-index:200;background:#fff;color:#0f1b3d;padding:.7rem 1.1rem;border-radius:14px;font-weight:700;box-shadow:0 14px 34px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:.3s;max-width:90vw;text-align:center;font-size:.9rem}
+#toast.on{opacity:1;transform:translateX(-50%)}#toast.bad{background:#f43f5e;color:#fff}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:150}
+/* attempt */
+.att{min-height:100vh;display:flex;flex-direction:column;max-width:760px;margin:auto;padding:1rem}
+.opt{display:flex;align-items:center;gap:.9rem;padding:.95rem 1rem;border-radius:16px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;font-size:1rem;transition:.15s;text-align:start;width:100%}
+.opt:hover{border-color:var(--p1)}.opt:active{transform:scale(.99)}
+.opt .k{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--card2);font-family:'Sora',sans-serif;font-weight:600;font-size:.85rem;flex:none}
+.opt.sel{border-color:var(--p1);background:color-mix(in srgb,var(--p1) 16%,transparent)}.opt.sel .k{background:linear-gradient(135deg,var(--p1),var(--p2));color:var(--pon)}
+.opt.ok{border-color:var(--mint);background:color-mix(in srgb,var(--mint) 14%,transparent)}.opt.no{border-color:var(--coral);background:color-mix(in srgb,var(--coral) 14%,transparent)}
+.qn{width:34px;height:34px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-weight:800;font-size:.78rem;flex:none}
+.qn.ans{background:color-mix(in srgb,var(--mint) 20%,transparent);border-color:var(--mint)}.qn.cur{outline:2px solid var(--p1);outline-offset:1px}
+.timer{position:relative;width:60px;height:60px;flex:none}.timer svg{transform:rotate(-90deg)}.timer b{position:absolute;inset:0;display:grid;place-items:center;font-size:.8rem;font-family:'Sora',sans-serif}
+.qtext{font-size:1.2rem;font-weight:700;line-height:1.65}
+.empty{text-align:center;padding:2rem 1rem;color:var(--mut)}.empty svg{width:40px;height:40px;opacity:.6;margin-bottom:.4rem}
+.qed{border-inline-start:4px solid var(--vio)}
+details summary{cursor:pointer;font-weight:700;color:var(--sky);padding:.3rem 0}
+.sky-line{stroke:var(--p1)}
+@media(max-width:520px){h1{font-size:1.55rem}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.stickybar{position:sticky;bottom:84px;z-index:15}@media(min-width:980px){.stickybar{bottom:16px}}
+
+.noselect,.noselect *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.noselect textarea{-webkit-user-select:text;user-select:text}
+@media print{.att{display:none!important}}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:.8rem}
+.pcol{display:flex;flex-direction:column;align-items:center;gap:.2rem;flex:0 1 130px}
+.pbar{width:100%;border-radius:14px 14px 0 0;display:grid;place-items:center;font-family:'Sora',sans-serif;font-size:1.6rem;font-weight:700;color:#10183a}
+textarea.wa{min-height:150px;font-size:1rem;line-height:1.6}
+</style>
+</head>
+<body>
+<div id="app"></div><div id="modal"></div><div id="toast"></div>
+<script>
+/* =====================================================================
+   ⚙️  SETTINGS — sirf yehi hissa aap ko badalna hai
+   Firebase console se apni config yahan paste karein (SETUP guide dekhein).
+   Jab tak apiKey "PASTE_" se shuru hai, app DEMO MODE mein chalti hai.
+   ===================================================================== */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDLehWLITcl9V7jGJ1bSOL4e0Xkyw--y4U",
+  authDomain: "smart-assessment-portal-fe404.firebaseapp.com",
+  projectId: "smart-assessment-portal-fe404",
+  storageBucket: "smart-assessment-portal-fe404.firebasestorage.app",
+  messagingSenderId: "175807071882",
+  appId: "1:175807071882:web:a3ebe828be6c7f1cc90f73"
+};
+const TEACHER_EMAIL = "teacher@school.com";   // wohi email jo Firebase Auth mein banayenge
+const DEFAULT_SCHOOL = "My School";
+const MAX_STUDENTS = 40;
+/* ===================================================================== */
+
+const DEMO = !FIREBASE_CONFIG.apiKey || FIREBASE_CONFIG.apiKey.startsWith('PASTE_');
+const DEMO_TEACHER = 'demo@school.com';
+const STU_DOMAIN = 'sap-students.app';
+const studentEmail = roll => `r${roll}@${STU_DOMAIN}`;
+const PW_SALT = 'sap#9x';   // student password = 4-digit code + salt (6+ chars needed by Firebase). Students banane ke baad ise na badlein.
+const codeToPw = code => `${code}${PW_SALT}`;
+
+/* ---------- tiny helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Math.random().toString(36).slice(2, 10);
+const todayStr = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const fmtDate = ts => new Date(ts).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const pctOf = r => r && r.total ? Math.round((r.score || 0) / r.total * 100) : 0;
+const starsOf = (p, pass) => p >= 90 ? 3 : p >= 70 ? 2 : p >= pass ? 1 : 0;
+const hash = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };
+const PALETTE = ['#ffd166', '#ff8a8a', '#6af5c8', '#4cc9f0', '#b794ff', '#ffa94d', '#f783ac', '#a9e34b'];
+const colorOf = s => PALETTE[hash(s) % PALETTE.length];
+const initials = n => String(n || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+const avatar = (name, size = 44) => `<div class="av" style="width:${size}px;height:${size}px;background:${colorOf(name)};font-size:${size * .4}px">${esc(initials(name))}</div>`;
+function shuffleSeed(arr, seed) { const a = arr.slice(); let s = hash(seed) || 1; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1));[a[i], a[j]] = [a[j], a[i]]; } return a; }
+const randCode = () => { let c; do { c = String(Math.floor(1000 + Math.random() * 9000)); } while (/^(\d)\1{3}$|1234|4321/.test(c)); return c; };
+
+/* ---------- UI text (English) ---------- */
+const TXT = {
+  student: 'Student', teacher: 'Teacher', roll: 'Roll number', code: 'Password', email: 'Email', password: 'Password',
+  login: 'Sign in', logout: 'Sign out', home: 'Home', results: 'Results', attendance: 'Attendance', quizzes: 'Quizzes', notices: 'Notices',
+  liveNow: 'Live now', noLive: 'No live quiz right now. Enjoy the break!', start: 'Start quiz', done: 'Completed',
+  questions: 'questions', minutes: 'min', marks: 'marks', next: 'Next', prev: 'Back', submit: 'Submit', rules: 'Before you begin',
+  rule1: 'Stay on this page. Leaving it 3 times submits the quiz automatically. Copying and pasting are disabled.', rule2: 'The timer keeps running even if you refresh.', rule3: 'You get one attempt only.', ready: "I'm ready",
+  answered: 'answered', submitSure: 'Submit your quiz?', unanswered: 'unanswered', submittedTitle: 'Quiz submitted', submittedMsg: 'Great effort! Your result will appear here shortly.',
+  waiting: 'Awaiting result from your teacher…', score: 'Score', stars: 'Stars', avg: 'Average', completed: 'Quizzes done', review: 'Review answers',
+  present: 'Present', absent: 'Absent', leave: 'Leave', attPct: 'Attendance', noResults: 'No results yet. Take your first quiz!', pass: 'Passed', fail: 'Keep practising',
+  badLogin: 'Roll number or code is incorrect.', tooMany: 'Too many attempts. Please wait a minute.', close: 'Close', cancel: 'Cancel', yes: 'Yes', tabWarn: 'Tab switch', important: 'Important',
+  noAtt: 'No attendance recorded yet', noNotices: 'No notices yet', notFound: 'Your account was not found. Please ask your teacher.', tagline: 'Learn. Test. Excel.', yourAns: 'Your answer'
+};
+const t = k => TXT[k] || k;
+
+/* ---------- icons (Lucide-style, inline SVG) ---------- */
+const ICON = {
+  home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  quiz: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',
+  trophy: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"/>',
+  cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+  power: '<path d="M12 3v9M6.3 6.8a8 8 0 1 0 11.4 0"/>',
+  moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>', check: '<path d="m5 12 5 5 9-10"/>', play: '<path d="M7 4v16l13-8z"/>', stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>',
+  edit: '<path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/>', copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+  trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>', print: '<path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/>',
+  down: '<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>', chat: '<path d="M4 5h16v11H9l-5 4z"/>', key: '<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M16 7l3 3"/>',
+  retry: '<path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/>', file: '<path d="M6 3h8l4 4v14H6zM14 3v5h4M9 13h6M9 17h6"/>', radar: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12 19 5"/>',
+  zap: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+  grad: '<path d="m2 9 10-5 10 5-10 5zM6 11.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-4.5"/>', warn: '<path d="M12 3 2 20h20zM12 10v5M12 18v.01"/>', star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+  chart: '<path d="M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6"/>', arrowL: '<path d="M19 12H5M11 6l-6 6 6 6"/>', search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>', book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5"/>'
+};
+const ico = (n, size) => `<svg class="i" viewBox="0 0 24 24"${size ? ` style="width:${size}px;height:${size}px"` : ''}>${ICON[n] || ''}</svg>`;
+
+/* ---------- themes ---------- */
+const THEMES = [{ id: 'midnight', name: 'Midnight Blue' }, { id: 'aurora', name: 'Aurora' }, { id: 'daylight', name: 'Daylight' }];
+function applyTheme(id) { document.documentElement.dataset.theme = id; try { localStorage.setItem('sap_theme', id); } catch { } const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = { midnight: '#070d21', aurora: '#120f26', daylight: '#f2f5fb' }[id]; }
+
+/* =====================================================================
+   BACKEND ADAPTER  — B.*  (Demo = localStorage, Real = Firebase)
+   ===================================================================== */
+let B;
+
+/* ---------- DEMO backend ---------- */
+const DemoDB = (() => {
+  const KEY = 'sap_demo_v4', UKEY = 'sap_demo_user';
+  let mem = null, cur = null; const subs = []; let authCb = null;
+  const ls = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { } }, del: k => { try { localStorage.removeItem(k); } catch { } } };
+  function seed() {
+    const names = ['Ali Raza', 'Ayesha Khan', 'Hamza Ahmed', 'Fatima Noor', 'Usman Ali', 'Zainab Shah', 'Bilal Hussain', 'Mariam Baloch', 'Hassan Memon', 'Sana Abro', 'Daniyal Khan', 'Hira Malik', 'Saad Qureshi', 'Iqra Siddiqui', 'Waleed Jatoi', 'Laiba Mirza', 'Ahmed Soomro', 'Rabia Chandio', 'Zain Khoso', 'Noor Fatima'];
+    const GR = ['Grade 6', 'Grade 7', 'Grade 8', 'Grade 9', 'Grade 10'];
+    const d = { users: { [DEMO_TEACHER]: 'demo123' }, meta: { settings: { school: 'Sindh Model School', pass: 40, nextRoll: names.length + 1, grades: GR.join(','), subjects: 'English,Mathematics,Science,Social Studies,Urdu,Sindhi,Computer,Islamiyat' } }, students: {}, quizzes: {}, quizKeys: {}, results: {}, notices: {}, attendance: {} };
+    names.forEach((n, i) => { const roll = i + 1; d.students['r' + roll] = { name: n, roll, grade: GR[i % 5], code: '1111', email: studentEmail(roll), createdAt: Date.now() }; d.users[studentEmail(roll)] = codeToPw('1111'); });
+    const mk = (id, title, subject, grade, mins, status, qs, ago) => { d.quizzes[id] = { title, subject, grade, mins, status, reveal: true, createdAt: Date.now() - 864e5 * ago, total: qs.reduce((a, q) => a + q.m, 0), questions: qs.map(q => q.type === 'written' ? { type: 'written', q: q.q, o: [], m: q.m } : { q: q.q, o: q.o, m: q.m }) }; d.quizKeys[id] = { answers: qs.map(q => q.a) }; };
+    mk('q_math', 'Fractions & Decimals Test', 'Mathematics', 'All', 10, 'live', [
+      { q: 'What is 1/2 + 1/4?', o: ['3/4', '2/6', '1/6', '2/4'], a: 0, m: 2 }, { q: 'Which fraction is the largest?', o: ['1/8', '1/3', '1/2', '1/5'], a: 2, m: 2 },
+      { q: '3/6 in simplest form is…', o: ['1/3', '1/2', '2/3', '3/2'], a: 1, m: 2 }, { q: 'What is 2/3 of 12?', o: ['6', '8', '9', '4'], a: 1, m: 2 }, { q: '0.75 as a fraction is…', o: ['1/4', '2/3', '3/4', '7/5'], a: 2, m: 2 }], 0);
+    mk('q_sci', 'Photosynthesis Check', 'Science', 'Grade 8', 8, 'live', [
+      { q: 'Which gas do plants absorb for photosynthesis?', o: ['Oxygen', 'Carbon dioxide', 'Nitrogen', 'Hydrogen'], a: 1, m: 2 }, { q: 'Where does photosynthesis mainly occur?', o: ['Root', 'Stem', 'Leaf', 'Flower'], a: 2, m: 2 },
+      { q: 'The green pigment in leaves is called…', o: ['Chlorophyll', 'Melanin', 'Keratin', 'Insulin'], a: 0, m: 2 }], 0);
+    mk('q_eng', 'English Tenses', 'English', 'All', 8, 'closed', [
+      { q: 'She ___ to school every day.', o: ['go', 'goes', 'going', 'gone'], a: 1, m: 2 }, { q: 'They ___ playing now.', o: ['is', 'am', 'are', 'be'], a: 2, m: 2 },
+      { q: 'I ___ my homework yesterday.', o: ['do', 'did', 'done', 'does'], a: 1, m: 2 }, { q: 'He has ___ his lunch.', o: ['eat', 'ate', 'eaten', 'eating'], a: 2, m: 2 }], 3);
+    const put = (qid, i, ago) => { const st = d.students['r' + (i + 1)], q = d.quizzes[qid], key = d.quizKeys[qid].answers; const ok = Math.min(key.length, Math.round((0.3 + ((i * 37) % 70) / 100) * key.length)); let score = 0; const ans = key.map((a, j) => { if (j < ok) { score += q.questions[j].m; return a; } return (a + 1) % q.questions[j].o.length; });
+      d.results[`${qid}_r${i + 1}`] = { quizId: qid, sid: 'r' + (i + 1), email: st.email, name: st.name, roll: st.roll, grade: st.grade, title: q.title, subject: q.subject, answers: ans, status: 'released', score, total: q.total, at: Date.now() - 864e5 * ago - i * 6e4, sw: i % 6 === 0 ? 1 : 0, key: q.reveal ? key : undefined, qs: q.questions }; if (!q.reveal) delete d.results[`${qid}_r${i + 1}`].key; };
+    mk('q_wr', 'Science: Short Answers', 'Science', 'Grade 8', 15, 'live', [
+      { q: 'Which gas do plants release during photosynthesis?', o: ['Oxygen', 'Carbon dioxide', 'Nitrogen', 'Helium'], a: 0, m: 2 },
+      { type: 'written', q: 'Explain in 2-3 lines why leaves are green.', o: [], a: 'Leaves contain chlorophyll, which reflects green light and absorbs red and blue light for photosynthesis.', m: 4 }], 0);
+    d.quizzes.q_wr.hold = true;
+    [[3, 'Because of chlorophyll, the pigment that absorbs light for making food.'], [8, 'Leaves are green because of chlorophyll.'], [13, 'Chlorophyll reflects green light.']].forEach(([roll, txt], k) => { const st = d.students['r' + roll]; d.results['q_wr_r' + roll] = { quizId: 'q_wr', sid: 'r' + roll, email: st.email, name: st.name, roll, grade: st.grade, title: 'Science: Short Answers', subject: 'Science', answers: [k === 2 ? 1 : 0, txt], status: 'submitted', total: 6, at: Date.now() - 36e5 * (k + 1), sw: 0, cp: k === 1 ? 2 : 0 }; });
+    for (let i = 0; i < 20; i++) { put('q_eng', i, 3); if (i % 3 !== 2) put('q_math', i, 0); }
+    const today = new Date(); for (let k = 1; k <= 18; k++) { const dt = new Date(today - k * 864e5); if (dt.getDay() === 0) continue; const ds = todayStr(dt); for (let i = 0; i < 20; i++) { const x = (i * 7 + k * 3) % 23; d.attendance[`${ds}_r${i + 1}`] = { sid: 'r' + (i + 1), email: studentEmail(i + 1), date: ds, status: x === 0 ? 'A' : x === 1 ? 'L' : 'P' }; } }
+    d.notices.n1 = { title: 'Welcome to the new portal', body: 'Sign in with your roll number and the 4-digit code from your teacher.', priority: 'normal', at: Date.now() - 36e5 };
+    d.notices.n2 = { title: 'Mid-term revision schedule', body: 'Revision quizzes start this week. Please revise chapters 4 to 6.', priority: 'important', at: Date.now() - 72e5 };
+    return d;
+  }
+  const load = () => { if (mem) return mem; try { mem = JSON.parse(ls.get(KEY)); } catch { } if (!mem || !mem.users) mem = seed(); return mem; };
+  const save = () => ls.set(KEY, JSON.stringify(mem));
+  const rows = (c, w) => Object.entries(load()[c] || {}).map(([id, v]) => ({ id, ...v })).filter(r => !w || r[w[0]] === w[1]);
+  const fire = () => subs.forEach(s => s.cb(rows(s.c, s.w)));
+  const user = () => cur ? { email: cur, uid: cur } : null;
+  return {
+    async init() { load(); const u = ls.get(UKEY); if (u && mem.users[u]) cur = u; },
+    onAuth(cb) { authCb = cb; setTimeout(() => cb(user()), 50); },
+    async login(email, pw) { load(); if (mem.users[email] !== pw) { const e = new Error('bad'); e.code = 'auth/invalid-credential'; throw e; } cur = email; ls.set(UKEY, email); authCb && authCb(user()); },
+    async logout() { cur = null; ls.del(UKEY); authCb && authCb(null); },
+    watch(c, cb, w) { const s = { c, cb, w }; subs.push(s); setTimeout(() => cb(rows(c, w)), 10); return () => { const i = subs.indexOf(s); if (i > -1) subs.splice(i, 1); }; },
+    async list(c, w) { return rows(c, w); },
+    async get(c, id) { load(); const v = (mem[c] || {})[id]; return v ? { id, ...v } : null; },
+    async set(c, id, data, merge) { load(); mem[c] = mem[c] || {}; mem[c][id] = merge ? { ...(mem[c][id] || {}), ...data } : data; save(); fire(); },
+    async del(c, id) { load(); if (mem[c]) delete mem[c][id]; save(); fire(); },
+    async createUser(email, pw) { load(); mem.users[email] = pw; save(); },
+    async changePw(email, oldPw, newPw) { load(); mem.users[email] = newPw; save(); },
+    reset() { ls.del(KEY); ls.del(UKEY); mem = null; location.reload(); }
+  };
+})();
+
+/* ---------- FIREBASE backend ---------- */
+async function makeFirebase() {
+  const base = 'https://www.gstatic.com/firebasejs/10.12.2/';
+  const [A, Au, F] = await Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-auth.js'), import(base + 'firebase-firestore.js')]);
+  const app = A.initializeApp(FIREBASE_CONFIG); const auth = Au.getAuth(app); const db = F.getFirestore(app);
+  const q = (c, w) => w ? F.query(F.collection(db, c), F.where(w[0], '==', w[1])) : F.collection(db, c);
+  const mapSnap = s => s.docs.map(d => ({ id: d.id, ...d.data() }));
+  const sec = () => { let s; try { s = A.getApp('sec'); } catch { s = A.initializeApp(FIREBASE_CONFIG, 'sec'); } return Au.getAuth(s); };
+  return {
+    async init() { },
+    onAuth(cb) { Au.onAuthStateChanged(auth, u => cb(u ? { email: u.email, uid: u.uid } : null)); },
+    login: (e, p) => Au.signInWithEmailAndPassword(auth, e, p),
+    logout: () => Au.signOut(auth),
+    watch(c, cb, w) { return F.onSnapshot(q(c, w), s => cb(mapSnap(s)), err => { console.error(c, err); toast('Permission/Network error: ' + c, true); }); },
+    async list(c, w) { return mapSnap(await F.getDocs(q(c, w))); },
+    async get(c, id) { const s = await F.getDoc(F.doc(db, c, id)); return s.exists() ? { id, ...s.data() } : null; },
+    set: (c, id, data, merge) => F.setDoc(F.doc(db, c, id), data, { merge: !!merge }),
+    del: (c, id) => F.deleteDoc(F.doc(db, c, id)),
+    async createUser(email, pw) { const a = sec(); await Au.createUserWithEmailAndPassword(a, email, pw); await Au.signOut(a); },
+    async changePw(email, oldPw, newPw) { const a = sec(); const cr = await Au.signInWithEmailAndPassword(a, email, oldPw); await Au.updatePassword(cr.user, newPw); await Au.signOut(a); },
+    reset() { }
+  };
+}
+/* ===================== COMMON VIEW PARTS ===================== */
+const lsGet = k => { try { return localStorage.getItem(k); } catch { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch { } };
+const schoolName = () => (S.settings && S.settings.school) || lsGet('sap_school') || DEFAULT_SCHOOL;
+const passPct = () => (S.settings && +S.settings.pass) || 40;
+const subjColor = s => colorOf(s || 'x');
+const quizById = id => S.quizzes.find(q => q.id === id);
+const navBtn = (id, ic, label, badge) => `<button data-act="nav" data-v="${id}" class="${S.route === id ? 'on' : ''}">${ico(ic)}<span>${label}</span>${badge ? `<i class="badge">${badge}</i>` : ''}</button>`;
+const greeting = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; };
+const statTile = (icon, color, n, l) => `<div class="card stat pop"><div class="ci" style="--c:${color}">${ico(icon)}</div><div><div class="n">${n}</div><div class="l">${l}</div></div></div>`;
+const themeBtn = () => `<button class="ibtn" data-act="theme" aria-label="Change theme" title="Theme: ${THEMES.find(x => x.id === document.documentElement.dataset.theme)?.name || ''}">${ico('moon', 18)}</button>`;
+
+function viewLogin() {
+  const isS = S.loginRole === 'student', cur = document.documentElement.dataset.theme;
+  const sw = { midnight: 'linear-gradient(135deg,#5b8cff,#070d21)', aurora: 'linear-gradient(135deg,#ffd166,#9b6bff)', daylight: 'linear-gradient(135deg,#fff,#3b74ff)' };
+  return `<div class="login"><div class="login-wrap">
+  <div class="brand pop"><div class="logo">${ico('grad')}</div><h1>Learn. Test.<br><span>Excel.</span></h1><p class="mut" style="font-size:1.1rem;max-width:30ch">${esc(schoolName())}'s digital assessment portal for Grades 6 to 10.</p>
+    <div class="col" style="gap:1rem;margin-top:.6rem">${[['clock', 'var(--sky)', 'Live timed quizzes', 'Fair, focused and auto-secured'], ['star', 'var(--sun)', 'Stars, levels & results', 'Progress you can see and share'], ['cal', 'var(--mint)', 'Attendance & reports', 'One place for teachers and parents']].map(f => `<div class="feat"><div class="ci" style="--c:${f[1]}">${ico(f[0])}</div><div><div class="b">${f[2]}</div><div class="sm mut">${f[3]}</div></div></div>`).join('')}</div></div>
+  <div class="login-card pop">
+    <div class="row"><div class="mini-logo" style="width:44px;height:44px">${ico('grad')}</div><div class="sp"><div class="fd b">${esc(schoolName())}</div><div class="xs mut">${t('tagline')}</div></div>
+      <div class="row" style="gap:.4rem">${THEMES.map(x => `<button data-act="setTheme" data-v="${x.id}" title="${x.name}" style="width:22px;height:22px;border-radius:50%;border:2px solid ${cur === x.id ? 'var(--tx)' : 'var(--line)'};background:${sw[x.id]};cursor:pointer"></button>`).join('')}</div></div>
+    <div><h2 style="font-size:1.5rem">Welcome back</h2><p class="mut sm">Sign in to continue</p></div>
+    <div class="seg"><button data-act="role" data-v="student" class="${isS ? 'on' : ''}">${ico('book', 18)} ${t('student')}</button><button data-act="role" data-v="teacher" class="${!isS ? 'on' : ''}">${ico('users', 18)} ${t('teacher')}</button></div>
+    <form data-form="login" class="col" autocomplete="off">
+      ${isS ? `<label class="f">${t('roll')}<input name="roll" inputmode="numeric" pattern="[0-9]*" placeholder="e.g. 7" required style="font-size:1.1rem"></label>
+      <label class="f">${t('code')}<input name="code" type="password" minlength="4" maxlength="20" placeholder="Your password" required autocomplete="current-password"></label>`
+      : `<label class="f">${t('email')}<input name="email" type="email" required value="${DEMO ? DEMO_TEACHER : ''}" autocomplete="username"></label>
+      <label class="f">${t('password')}<input name="pw" type="password" required value="${DEMO ? 'demo123' : ''}" autocomplete="current-password"></label>`}
+      <button class="btn block" style="padding:.95rem;font-size:1rem">${t('login')} ${ico('arrowL', 18).replace('<svg class="i"', '<svg class="i" style="transform:scaleX(-1)"')}</button>
+    </form>
+    ${DEMO ? `<div class="demo"><b>DEMO MODE</b> — Firebase abhi connect nahi.<br>Student: roll <button data-act="fill" data-r="3" data-c="1111">3</button> code <b>1111</b> &nbsp;|&nbsp; Teacher: <b>demo@school.com</b> / <b>demo123</b><br><button data-act="demoReset">Reset demo data</button></div>` : ''}
+  </div></div></div>`;
+}
+
+function studentShell(inner) {
+  const me = S.me, xp = xpOf(), lv = Math.floor(xp / 250) + 1;
+  return `<div class="top"><div class="in">${avatar(me ? me.name : '?', 38)}<div class="sp" style="min-width:0"><div class="fd b" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.95rem">${esc(me ? me.name : '')}</div><div class="xs mut">${me ? esc(me.grade) + ' · Roll ' + me.roll : ''}</div></div>
+  <span class="pill" title="Your level">${ico('zap', 14)} Lv ${lv}</span>${themeBtn()}<button class="ibtn" data-act="logout" aria-label="Sign out">${ico('power', 18)}</button></div></div>
+  <main class="fade">${inner}</main>
+  <nav class="nav">${navBtn('home', 'home', t('home'))}${navBtn('results', 'trophy', t('results'))}${navBtn('att', 'cal', t('attendance'))}</nav>`;
+}
+const markedOf = () => S.results.filter(r => r.status === 'released');
+const xpOf = () => markedOf().reduce((a, r) => a + pctOf(r), 0);
+const totalStars = () => markedOf().reduce((a, r) => a + starsOf(pctOf(r), passPct()), 0);
+const attPctOf = list => { const P = list.filter(a => a.status === 'P').length, A = list.filter(a => a.status === 'A').length; return P + A ? Math.round(P / (P + A) * 100) : null; };
+const starStr = n => `<span class="stars">${'★'.repeat(n)}<span style="opacity:.25">${'★'.repeat(3 - n)}</span></span>`;
+const emptyBox = (ic, msg) => `<div class="card empty">${ico(ic)}<div>${msg}</div></div>`;
+
+/* ===================== STUDENT: HOME ===================== */
+function stuHome() {
+  if (!S.meLoaded) return `<div class="empty">${ico('clock')}</div>`;
+  const me = S.me; if (!me) return emptyBox('warn', t('notFound'));
+  const m = markedOf(), avg = m.length ? Math.round(m.reduce((a, r) => a + pctOf(r), 0) / m.length) : 0, ap = attPctOf(S.att);
+  const xp = xpOf(), lv = Math.floor(xp / 250) + 1, prog = (xp % 250) / 250 * 100;
+  const live = S.quizzes.filter(q => q.status === 'live' && (q.grade === 'All' || q.grade === me.grade));
+  const mine = id => S.results.find(r => r.quizId === id);
+  const notices = [...S.notices].sort((a, b) => b.at - a.at).slice(0, 4);
+  return `<div class="hero pop"><div class="mut b sm">${greeting()}</div><h1 style="margin:.1rem 0 .9rem">${esc(me.name.split(' ')[0])} <span style="font-weight:400">👋</span></h1>
+    <div class="card" style="padding:.8rem 1rem;background:var(--card)"><div class="row"><div class="ci" style="--c:var(--sun)">${ico('zap')}</div><div class="sp"><div class="row"><b class="fd">Level ${lv}</b><span class="sp"></span><span class="xs mut">${Math.round(250 - xp % 250)} XP to level ${lv + 1}</span></div><div class="bar" style="margin-top:.4rem"><i style="width:${prog}%"></i></div></div></div></div></div>
+  <div class="grid g4" style="margin-top:.9rem">${statTile('quiz', 'var(--p1)', S.results.length, t('completed'))}${statTile('chart', 'var(--sky)', avg + '%', t('avg'))}${statTile('star', 'var(--sun)', totalStars(), t('stars'))}${statTile('cal', 'var(--mint)', ap === null ? '–' : ap + '%', t('attPct'))}</div>
+  <div class="sec"><h2>${t('liveNow')}</h2></div>
+  ${live.length ? `<div class="col">${live.map(q => { const r = mine(q.id); return `<div class="card qcard hov pop" style="--ac:${subjColor(q.subject)}"><div class="row wrap"><div class="ci" style="--c:${subjColor(q.subject)};width:46px;height:46px">${ico('book', 22)}</div><div class="sp" style="min-width:180px"><div class="row wrap" style="gap:.4rem"><span class="pill live"><i class="dot"></i> LIVE</span><span class="pill">${esc(q.subject)}</span></div><h3 dir="auto" style="margin:.35rem 0 .1rem">${esc(q.title)}</h3><div class="sm mut">${q.questions.length} ${t('questions')} · ${q.mins} ${t('minutes')} · ${q.total} ${t('marks')}</div></div>
+      ${r ? `<span class="pill live">${ico('check', 14)} ${t('done')}</span>` : `<button class="btn" data-act="intro" data-id="${q.id}">${ico('play', 16)} ${t('start')}</button>`}</div></div>`; }).join('')}</div>` : emptyBox('book', t('noLive'))}
+  <div class="sec"><h2>${t('notices')}</h2></div>
+  ${notices.length ? `<div class="col">${notices.map(noticeCard).join('')}</div>` : emptyBox('bell', t('noNotices'))}`;
+}
+const noticeCard = n => `<div class="card" style="${n.priority === 'important' ? 'border-color:color-mix(in srgb,var(--coral) 50%,transparent);background:color-mix(in srgb,var(--coral) 8%,transparent)' : ''}"><div class="row wrap" style="gap:.5rem">${n.priority === 'important' ? `<span class="pill bad">${ico('warn', 13)} ${t('important')}</span>` : `<span class="ci" style="width:28px;height:28px;border-radius:9px;--c:var(--p1)">${ico('bell', 15)}</span>`}<h3 class="sp" dir="auto">${esc(n.title)}</h3><span class="xs mut">${fmtDate(n.at)}</span></div><p class="mut sm" dir="auto" style="margin-top:.4rem">${esc(n.body)}</p></div>`;
+
+/* ===================== STUDENT: RESULTS ===================== */
+function barChart(rows, pass) {
+  const W = 600, H = 190, p = 22, n = rows.length, gap = (W - 2 * p) / n, bw = Math.min(58, gap * .62), top = 26, base = H - 34, y = v => base - v / 100 * (base - top);
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block"><defs><linearGradient id="bg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--mint)"/><stop offset="1" stop-color="var(--mint)" stop-opacity=".25"/></linearGradient><linearGradient id="bg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--coral)"/><stop offset="1" stop-color="var(--coral)" stop-opacity=".25"/></linearGradient></defs>
+  ${[0, 50, 100].map(g => `<line x1="${p}" x2="${W - p}" y1="${y(g)}" y2="${y(g)}" stroke="var(--line)"/>`).join('')}
+  <line x1="${p}" x2="${W - p}" y1="${y(pass)}" y2="${y(pass)}" stroke="var(--coral)" stroke-dasharray="5 5" opacity=".7"/>
+  ${rows.map((r, i) => { const v = pctOf(r), x = p + gap * i + (gap - bw) / 2, h = Math.max(4, base - y(v)); return `<rect x="${x}" y="${base - h}" width="${bw}" height="${h}" rx="9" fill="url(#${v >= pass ? 'bg1' : 'bg2'})"/><text x="${x + bw / 2}" y="${base - h - 7}" text-anchor="middle" font-size="12" font-weight="800" fill="var(--tx)">${v}%</text><text x="${x + bw / 2}" y="${H - 12}" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--mut)">${esc(String(r.subject).slice(0, 8))}</text>`; }).join('')}</svg>`;
+}
+function stuResults() {
+  const list = [...S.results].sort((a, b) => b.at - a.at), m = list.filter(r => r.status === 'released').slice(0, 8).reverse();
+  return `<div class="sec" style="margin-top:0"><h2>${t('results')}</h2></div>
+  ${m.length > 1 ? `<div class="card"><div class="row" style="margin-bottom:.5rem"><div class="ci" style="--c:var(--p1)">${ico('chart')}</div><div><div class="b">Your progress</div><div class="xs mut">Last ${m.length} quizzes · dashed line = pass mark </div></div></div>${barChart(m, passPct())}</div>` : ''}
+  <div class="col" style="margin-top:.9rem">${list.length ? list.map(r => {
+    const p = pctOf(r), ok = p >= passPct();
+    return `<div class="card qcard pop" style="--ac:${subjColor(r.subject)}"><div class="row"><div class="sp" style="min-width:0"><span class="pill">${esc(r.subject)}</span><h3 dir="auto" style="margin:.35rem 0 .1rem">${esc(r.title)}</h3><div class="xs mut">${fmtDate(r.at)}</div>
+    ${r.status === 'released' ? `<div style="margin-top:.45rem">${starStr(starsOf(p, passPct()))} <span class="pill ${ok ? 'live' : 'bad'}">${ok ? t('pass') : t('fail')}</span></div>` : `<div class="mut sm" style="margin-top:.45rem">${t('waiting')}</div>`}</div>
+    ${r.status === 'released' ? `<div class="ring" style="--p:${p};--ac:${ok ? 'var(--mint)' : 'var(--coral)'}"><i>${p}%</i></div>` : ''}</div>
+    ${r.status === 'released' ? `<div class="row" style="margin-top:.7rem"><span class="b sm">${t('score')}: ${r.score}/${r.total}</span><span class="sp"></span>${r.key && r.qs ? `<button class="btn sm ghost" data-act="review" data-id="${r.id}">${ico('search', 15)} ${t('review')}</button>` : ''}</div>` : ''}</div>`;
+  }).join('') : emptyBox('trophy', t('noResults'))}</div>`;
+}
+
+/* ===================== STUDENT: ATTENDANCE ===================== */
+function stuAttendance() {
+  const now = new Date(), y = now.getFullYear(), mo = now.getMonth(), days = new Date(y, mo + 1, 0).getDate(), off = (new Date(y, mo, 1).getDay() + 6) % 7;
+  const map = {}; S.att.forEach(a => map[a.date] = a.status);
+  const P = S.att.filter(a => a.status === 'P').length, A = S.att.filter(a => a.status === 'A').length, L = S.att.filter(a => a.status === 'L').length, pct = attPctOf(S.att);
+  return `<div class="sec" style="margin-top:0"><h2>${t('attendance')}</h2></div>
+  ${S.att.length ? `<div class="card row wrap"><div class="ring" style="--p:${pct || 0};width:88px;height:88px;--ac:${pct >= 75 ? 'var(--mint)' : 'var(--coral)'}"><i style="font-size:1.1rem">${pct}%</i></div>
+  <div class="sp col" style="gap:.35rem;min-width:180px"><div class="b">Overall attendance</div><div class="row wrap sm" style="gap:.5rem"><span class="pill live">${P} ${t('present')}</span><span class="pill bad">${A} ${t('absent')}</span><span class="pill draft">${L} ${t('leave')}</span></div>${pct < 75 ? `<div class="xs" style="color:var(--coral)">Below 75%: try not to miss more classes.</div>` : ''}</div></div>
+  <div class="card" style="margin-top:.9rem"><div class="b" style="margin-bottom:.7rem">${now.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</div>
+  <div class="cal">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(d => `<div class="h">${d}</div>`).join('')}${'<div></div>'.repeat(off)}${Array.from({ length: days }, (_, i) => { const ds = todayStr(new Date(y, mo, i + 1)); return `<div class="d ${map[ds] || ''}" title="${ds}">${i + 1}</div>`; }).join('')}</div></div>` : emptyBox('cal', t('noAtt'))}`;
+}
+
+/* ===================== STUDENT: QUIZ ATTEMPT ===================== */
+function introSheet(q) {
+  return `<div class="sheet"><div class="c"><div class="ci" style="--c:${subjColor(q.subject)};width:56px;height:56px;margin:0 auto .6rem;border-radius:18px">${ico('book', 28)}</div><h2 dir="auto">${esc(q.title)}</h2>
+  <p class="mut sm" style="margin-top:.2rem">${esc(q.subject)} · ${q.questions.length} ${t('questions')} · ${q.mins} ${t('minutes')} · ${q.total} ${t('marks')}</p></div>
+  <div class="card col sm" style="margin:1rem 0;gap:.55rem"><div class="b">${t('rules')}</div><div class="row" style="align-items:flex-start">${ico('warn', 18)}<span>${t('rule1')}</span></div><div class="row" style="align-items:flex-start">${ico('clock', 18)}<span>${t('rule2')}</span></div><div class="row" style="align-items:flex-start">${ico('target', 18)}<span>${t('rule3')}</span></div></div>
+  <div class="row"><button class="btn ghost" data-act="closeModal">${t('cancel')}</button><button class="btn mint sp" data-act="begin" data-id="${q.id}">${ico('play', 16)} ${t('ready')}</button></div></div>`;
+}
+
+const isWritten = qq => qq && qq.type === 'written';
+const isAns = (a, idx) => isWritten(a.quiz.questions[idx]) ? (String(a.answers[idx] || '').trim().length > 0 || ((a.imgs && a.imgs[idx]) || []).length > 0) : a.answers[idx] !== undefined;
+function writtenBox(a, idx) {
+  const imgs = (a.imgs && a.imgs[idx]) || [];
+  return `<textarea class="wa" data-wa="${idx}" dir="auto" rows="7" maxlength="2000" placeholder="Type your answer here…">${esc(a.answers[idx] || '')}</textarea>
+  <div class="xs mut" style="margin:.5rem 0">Or write on your notebook and upload a clear photo (up to 3 photos).</div>
+  <div class="row wrap">${imgs.map((u, n) => `<div style="position:relative"><img src="${u}" alt="photo" style="width:86px;height:86px;object-fit:cover;border-radius:12px;border:1px solid var(--line)"><button class="ibtn" data-act="rmImg" data-k="${idx}" data-n="${n}" style="position:absolute;top:-8px;right:-8px;width:26px;height:26px;border-radius:50%">${xIcon(12)}</button></div>`).join('')}
+  ${imgs.length < 3 ? `<label class="btn ghost sm" style="cursor:pointer">${ico('plus', 15)} Add photo<input type="file" accept="image/*" hidden data-wphoto="${idx}"></label>` : ''}</div>`;
+}
+function viewAttempt() {
+  const a = S.attempt, q = a.quiz, n = q.questions.length, idx = a.order[a.i], qq = q.questions[idx], last = a.i === n - 1;
+  return `<div class="att fade noselect">
+  <div class="row"><div class="sp" style="min-width:0"><div class="fd b" dir="auto" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(q.title)}</div><div class="sm mut">Question ${a.i + 1} of ${n} ${a.sw ? ` · <span style="color:var(--coral)">${t('tabWarn')} ${a.sw}/3</span>` : ''}</div></div>
+    <div class="timer"><svg width="60" height="60"><circle cx="30" cy="30" r="25" fill="none" stroke="var(--card2)" stroke-width="5"/><circle id="tring" cx="30" cy="30" r="25" fill="none" stroke="var(--mint)" stroke-width="5" stroke-linecap="round" stroke-dasharray="157" stroke-dashoffset="0"/></svg><b id="tm">--:--</b></div></div>
+  <div class="bar" style="margin:.8rem 0"><i style="width:${(a.i + 1) / n * 100}%"></i></div>
+  <div class="chips" style="margin-bottom:.8rem">${a.order.map((oi, k) => `<button class="qn ${isAns(a, oi) ? 'ans' : ''} ${k === a.i ? 'cur' : ''}" data-act="goq" data-i="${k}">${k + 1}</button>`).join('')}</div>
+  <div class="card ${a.anim ? 'pop' : ''}"><div class="xs mut b" style="margin-bottom:.4rem">${qq.m} ${t('marks')}</div><div class="qtext" dir="auto">${esc(qq.q)}</div>
+    ${isWritten(qq) ? `<div style="margin-top:1rem">${writtenBox(a, idx)}</div>` : `<div class="col" style="margin-top:1.1rem;gap:.6rem">${qq.o.map((o, j) => `<button class="opt ${a.answers[idx] === j ? 'sel' : ''}" data-act="pick" data-j="${j}"><span class="k">${'ABCD'[j]}</span><span dir="auto" class="sp">${esc(o)}</span></button>`).join('')}</div>`}</div>
+  <div class="sp"></div>
+  <div class="row" style="margin-top:1.2rem"><button class="btn ghost" data-act="prevq" ${a.i === 0 ? 'disabled' : ''}>${ico('arrowL', 18)} ${t('prev')}</button><span class="sp"></span>
+    ${last ? `<button class="btn mint" data-act="askSubmit">${ico('check', 18)} ${t('submit')}</button>` : `<button class="btn" data-act="nextq">${t('next')} ${ico('arrowL', 18).replace('<svg class="i"', '<svg class="i" style="transform:scaleX(-1)"')}</button>`}</div></div>`;
+}
+
+function submitSheet() {
+  const a = S.attempt, un = a.quiz.questions.filter((_, i) => !isAns(a, i)).length;
+  return `<div class="sheet c"><div class="ci" style="--c:${un ? 'var(--sun)' : 'var(--mint)'};width:56px;height:56px;margin:0 auto .6rem;border-radius:18px">${ico(un ? 'warn' : 'check', 28)}</div><h2>${t('submitSure')}</h2>
+  <p class="mut" style="margin:.4rem 0 1.1rem">${un ? `${un} ${t('unanswered')}` : a.quiz.questions.length + ' ' + t('answered')}</p>
+  <div class="row"><button class="btn ghost sp" data-act="closeModal">${t('prev')}</button><button class="btn mint sp" data-act="doSubmit">${t('submit')}</button></div></div>`;
+}
+const doneSheet = () => `<div class="sheet c"><div class="ci" style="--c:var(--mint);width:64px;height:64px;margin:0 auto .7rem;border-radius:20px">${ico('check', 32)}</div><h2>${t('submittedTitle')}</h2><p class="mut" style="margin:.4rem 0 1.1rem">${t('submittedMsg')}</p><button class="btn block" data-act="closeModal">Continue</button></div>`;
+
+function reviewSheet(r) {
+  const qs = r.qs || [], W = r.wScores || {}, FB = r.fb || {};
+  return `<div class="sheet wide"><div class="row"><h2 class="sp" dir="auto">${esc(r.title)}</h2><button class="ibtn" data-act="closeModal">${xIcon(18)}</button></div>
+  <div class="col" style="margin-top:.8rem">${qs.map((qq, i) => { const mine = r.answers[i], key = r.key[i];
+    if (isWritten(qq)) return `<div class="card"><div class="xs mut b">Q${i + 1} · Written · ${W[i] ?? '–'}/${qq.m} ${t('marks')}</div><div class="b" dir="auto" style="margin:.2rem 0 .6rem">${esc(qq.q)}</div>
+      <div class="xs mut b">${t('yourAns')}</div><div dir="auto" style="white-space:pre-wrap;margin-bottom:.5rem">${esc(mine) || '<span class="mut">Photo / no text</span>'}</div>
+      ${key ? `<div class="xs mut b">Model answer</div><div dir="auto" class="sm" style="white-space:pre-wrap;color:var(--mint)">${esc(key)}</div>` : ''}${FB[i] ? `<div class="pill" style="margin-top:.6rem">Teacher: ${esc(FB[i])}</div>` : ''}</div>`;
+    return `<div class="card"><div class="xs mut b">Q${i + 1} · ${qq.m} ${t('marks')}</div><div class="b" dir="auto" style="margin:.2rem 0 .6rem">${esc(qq.q)}</div>
+    <div class="col" style="gap:.4rem">${qq.o.map((o, j) => `<div class="opt ${j === key ? 'ok' : j === mine ? 'no' : ''}" style="cursor:default;padding:.55rem .8rem"><span class="k">${'ABCD'[j]}</span><span dir="auto" class="sp">${esc(o)}</span>${j === key ? ico('check', 18) : j === mine ? '✕' : ''}</div>`).join('')}</div></div>`; }).join('')}</div></div>`;
+}
+/* ===================== TEACHER: SHELL ===================== */
+const gradesList = () => ((S.settings && S.settings.grades) || 'Grade 6,Grade 7,Grade 8,Grade 9,Grade 10').split(',').map(s => s.trim()).filter(Boolean);
+const subjectsList = () => ((S.settings && S.settings.subjects) || 'English,Mathematics,Science,Social Studies,Urdu,Sindhi,Computer,Islamiyat').split(',').map(s => s.trim()).filter(Boolean);
+const gradeOf = r => S.grades[r.id] || (r.status === 'released' && r.score != null ? { score: r.score, total: r.total, graded: true } : null);
+const rstate = r => r.status === 'released' ? 'released' : (S.grades[r.id] ? (S.grades[r.id].graded ? 'ready' : 'review') : 'marking');
+const pendingCount = () => S.results.filter(r => ['marking', 'review'].includes(rstate(r))).length;
+const readyCount = () => S.results.filter(r => rstate(r) === 'ready').length;
+const retiredRolls = () => ((S.settings && S.settings.retired) || []).map(Number);
+const usedRolls = () => new Set([...S.students.map(s => +s.roll), ...retiredRolls()]);
+const nextFreeRoll = () => Math.max(0, ...usedRolls()) + 1;
+const STATE_PILL = { released: '<span class="pill live">Released</span>', ready: '<span class="pill draft">Ready to release</span>', review: '<span class="pill bad">Needs grading</span>', marking: '<span class="pill">Marking…</span>' };
+const sortRoll = (a, b) => a.roll - b.roll;
+const visStudents = () => S.students.filter(s => S.gf === 'all' || s.grade === S.gf).sort(sortRoll);
+const gfChips = () => `<div class="chips" style="margin-bottom:.8rem"><button class="chip ${S.gf === 'all' ? 'on' : ''}" data-act="gf" data-v="all">All classes</button>${gradesList().map(g => `<button class="chip ${S.gf === g ? 'on' : ''}" data-act="gf" data-v="${esc(g)}">${esc(g)} <span style="opacity:.6">${S.students.filter(s => s.grade === g).length}</span></button>`).join('')}</div>`;
+const ib = (n, act, extra = '', title = '') => `<button class="ibtn" data-act="${act}" ${extra} title="${title}">${ico(n, 18)}</button>`;
+const xIcon = (n = 16) => ico('plus', n).replace('<svg class="i"', '<svg class="i" style="transform:rotate(45deg)"');
+
+function teacherShell(inner) {
+  return `<div class="top"><div class="in"><div class="mini-logo">${ico('grad')}</div><div class="sp" style="min-width:0"><div class="fd b" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.95rem">${esc(schoolName())}</div><div class="xs mut">Teacher dashboard</div></div>
+  ${themeBtn()}<button class="ibtn" data-act="settings" aria-label="Settings">${ico('gear', 18)}</button><button class="ibtn" data-act="logout" aria-label="Sign out">${ico('power', 18)}</button></div></div>
+  <main class="fade">${inner}</main>
+  <nav class="nav">${navBtn('home', 'home', t('home'))}${navBtn('quizzes', 'quiz', t('quizzes'))}${navBtn('results', 'trophy', t('results'), pendingCount() || '')}${navBtn('students', 'users', 'Students')}${navBtn('att', 'cal', 'Attendance')}${navBtn('notices', 'bell', t('notices'))}</nav>`;
+}
+const empty = (ic, msg, btn) => `<div class="card empty">${ico(ic)}<p>${msg}</p>${btn ? `<div style="margin-top:.8rem">${btn}</div>` : ''}</div>`;
+
+/* ===================== TEACHER: HOME ===================== */
+function tHome() {
+  const marked = S.results.map(gradeOf).filter(g => g && g.graded);
+  const avg = marked.length ? Math.round(marked.reduce((a, g) => a + g.score / g.total * 100, 0) / marked.length) : 0;
+  const live = S.quizzes.filter(q => q.status === 'live');
+  const rm = new Map(S.results.map(r => [r.quizId + '_' + r.sid, r]));
+  const recent = [...S.results].sort((a, b) => b.at - a.at).slice(0, 6);
+  return `<div class="hero pop"><div class="mut b sm">${new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</div><h1 style="margin-top:.1rem">${greeting()}</h1></div>
+  <div class="grid g4" style="margin-top:.9rem">${statTile('users', 'var(--p1)', `${S.students.length}<span class="sm mut">/${MAX_STUDENTS}</span>`, 'Students')}${statTile('radar', 'var(--mint)', live.length, 'Live quizzes')}${statTile('clock', 'var(--sun)', pendingCount(), 'To grade')}${statTile('chart', 'var(--sky)', avg + '%', 'Overall average')}</div>
+  <div class="sec"><h2>Live monitor</h2></div>
+  ${live.length ? live.map(q => { const stu = S.students.filter(s => q.grade === 'All' || s.grade === q.grade).sort(sortRoll); const done = stu.filter(s => rm.has(q.id + '_' + s.id)).length;
+    return `<div class="card qcard pop" style="--ac:${subjColor(q.subject)};margin-bottom:.8rem"><div class="row wrap"><div class="sp"><span class="pill live"><i class="dot"></i> LIVE</span> <b dir="auto">${esc(q.title)}</b><div class="xs mut">${esc(q.grade)} · ${q.mins} min</div></div><div class="fd b" style="font-size:1.4rem">${done}<span class="mut">/${stu.length}</span></div><button class="btn sm coral" data-act="qstatus" data-id="${q.id}" data-v="closed">${ico('stop', 14)} Stop</button></div>
+    <div class="bar" style="margin:.7rem 0"><i style="width:${stu.length ? done / stu.length * 100 : 0}%"></i></div>
+    <div class="row wrap" style="gap:.4rem">${stu.map(s => `<div class="seat ${rm.has(q.id + '_' + s.id) ? 'done' : ''}" title="${esc(s.name)}">${s.roll}</div>`).join('')}</div></div>`; }).join('')
+    : empty('radar', 'No live quiz right now. Create a quiz or take a draft live.', `<button class="btn" data-act="newQuiz">${ico('plus', 16)} New quiz</button>`)}
+  <div class="sec"><h2>Quick actions</h2></div>
+  <div class="grid g4"><button class="btn" data-act="newQuiz">${ico('plus', 17)} New quiz</button><button class="btn mint" data-act="nav" data-v="att">${ico('cal', 17)} Attendance</button><button class="btn vio" data-act="nav" data-v="notices">${ico('bell', 17)} Post notice</button><button class="btn ghost" data-act="nav" data-v="students">${ico('users', 17)} Students</button></div>
+  <div class="sec"><h2>Recent submissions</h2></div>
+  ${recent.length ? `<div class="col" style="gap:.5rem">${recent.map(r => `<div class="card row" style="padding:.65rem 1rem">${avatar(r.name, 36)}<div class="sp" style="min-width:0"><div class="b sm">${esc(r.name)} <span class="xs mut">· ${esc(r.grade || '')}</span></div><div class="xs mut" dir="auto">${esc(r.title)}</div></div>${STATE_PILL[rstate(r)]}</div>`).join('')}</div>` : empty('file', 'No submissions yet.')}`;
+}
+
+/* ===================== TEACHER: QUIZZES ===================== */
+function tQuizzes() {
+  const list = [...S.quizzes].sort((a, b) => b.createdAt - a.createdAt), cnt = id => S.results.filter(r => r.quizId === id).length;
+  return `<div class="sec" style="margin-top:0"><h2>${t('quizzes')}</h2><button class="btn" data-act="newQuiz">${ico('plus', 16)} New quiz</button></div>
+  ${list.length ? `<div class="grid g3">${list.map(q => `<div class="card qcard pop" style="--ac:${subjColor(q.subject)}"><div class="row wrap" style="gap:.4rem"><span class="pill ${q.status}">${q.status === 'live' ? '<i class="dot"></i> ' : ''}${q.status.toUpperCase()}</span><span class="pill">${esc(q.subject)}</span><span class="pill">${esc(q.grade)}</span></div>
+    <h3 dir="auto" style="margin:.5rem 0 .1rem">${esc(q.title)}</h3><div class="sm mut">${q.questions.length} questions · ${q.mins} min · ${q.total} marks · ${cnt(q.id)} submitted</div>
+    <div class="row wrap" style="margin-top:.8rem;gap:.4rem">${q.status === 'live' ? `<button class="btn sm coral" data-act="qstatus" data-id="${q.id}" data-v="closed">${ico('stop', 14)} Stop</button>` : `<button class="btn sm mint" data-act="qstatus" data-id="${q.id}" data-v="live">${ico('play', 14)} Go live</button>`}
+    <button class="btn sm ghost" data-act="editQuiz" data-id="${q.id}">${ico('edit', 14)} Edit</button><button class="btn sm ghost" data-act="dupQuiz" data-id="${q.id}" title="Duplicate">${ico('copy', 14)}</button><button class="btn sm ghost" data-act="delQuiz" data-id="${q.id}" title="Delete">${ico('trash', 14)}</button></div></div>`).join('')}</div>`
+    : empty('quiz', 'Create your first quiz.', `<button class="btn" data-act="newQuiz">${ico('plus', 16)} New quiz</button>`)}`;
+}
+
+function qEditCard(q, i) {
+  const w = q.t === 'w';
+  return `<div class="card qed col" data-qi="${i}"><div class="row wrap"><b class="fd">Question ${i + 1}</b><div class="seg" style="width:180px"><button data-act="qtype" data-i="${i}" data-v="m" class="${!w ? 'on' : ''}">MCQ</button><button data-act="qtype" data-i="${i}" data-v="w" class="${w ? 'on' : ''}">Written</button></div><span class="sp"></span><label class="row sm mut b" style="gap:.4rem">Marks <input type="number" min="1" max="50" value="${q.m}" data-dq="${i}" data-f="m" style="width:70px;padding:.4rem"></label>${ib('trash', 'rmQ', `data-i="${i}"`, 'Remove')}</div>
+  <textarea dir="auto" placeholder="Type the question…" data-dq="${i}" data-f="q">${esc(q.q)}</textarea>
+  ${w ? `<label class="f">Model answer (only for you; optional)<textarea dir="auto" rows="3" data-dq="${i}" data-f="ma" placeholder="What a full-marks answer looks like">${esc(q.ma || '')}</textarea></label><div class="xs mut">Students type their answer or upload a photo of their notebook. You grade it after submission.</div>`
+  : `${[0, 1, 2, 3].map(j => `<div class="row"><input type="radio" name="a${i}" ${q.a === j ? 'checked' : ''} data-dq="${i}" data-f="a" value="${j}" title="Correct answer"><b class="fd" style="width:1.2rem">${'ABCD'[j]}</b><input dir="auto" placeholder="Option ${'ABCD'[j]}${j > 1 ? ' (optional)' : ''}" value="${esc(q.o[j])}" data-dq="${i}" data-f="o${j}"></div>`).join('')}<div class="xs mut">Select the radio button next to the correct option.</div>`}</div>`;
+}
+function tQuizEdit() {
+  const d = S.draft;
+  return `<div class="sec" style="margin-top:0">${ib('arrowL', 'nav', 'data-v="quizzes"', 'Back')}<h2>${d.id ? 'Edit quiz' : 'New quiz'}</h2></div>
+  <div class="card col"><label class="f">Title<input dir="auto" data-dh="title" value="${esc(d.title)}" placeholder="e.g. Fractions & Decimals Test"></label>
+  <div class="grid g2"><label class="f">Subject<select data-dh="subject">${subjectsList().map(s => `<option ${d.subject === s ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></label>
+  <label class="f">Class<select data-dh="grade">${['All', ...gradesList()].map(s => `<option ${d.grade === s ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></label>
+  <label class="f">Time limit (minutes)<input type="number" min="1" max="180" data-dh="mins" value="${d.mins}"></label>
+  <div class="col" style="gap:.5rem;align-self:end;padding-bottom:.4rem"><label class="row b sm" style="gap:.6rem"><input type="checkbox" data-dh="reveal" ${d.reveal ? 'checked' : ''}> Show correct answers to students after release</label><label class="row b sm" style="gap:.6rem"><input type="checkbox" data-dh="hold" ${d.hold ? 'checked' : ''}> Hold results (I will release them manually)</label></div></div></div>
+  <details class="card" style="margin-top:.9rem"><summary>Bulk paste (add many questions at once)</summary><p class="sm mut" style="margin:.4rem 0">Write the question, then options A) B) C) D). Put * at the end of the correct option. For a written question write <b>W: your question</b> on one line.</p><pre class="sm" style="background:var(--inp);padding:.6rem .8rem;border-radius:10px;overflow:auto">What is 2+2?
+A) 3
+B) 4*
+C) 5</pre>
+  <textarea id="bulk" dir="auto" rows="6" placeholder="Paste here…" style="margin-top:.5rem"></textarea><button class="btn sm" data-act="bulkAdd" style="margin-top:.5rem">${ico('plus', 15)} Add to quiz</button></details>
+  <div class="col" style="margin-top:.9rem">${d.questions.map(qEditCard).join('')}</div>
+  <div class="row wrap" style="margin-top:.9rem"><button class="btn ghost" data-act="addQ">${ico('plus', 16)} Add question</button><span class="sp"></span><span class="mut b sm">${d.questions.length} questions · ${d.questions.reduce((a, q) => a + (+q.m || 0), 0)} marks</span></div>
+  <div class="row wrap stickybar" style="margin-top:1rem"><button class="btn ghost sp" data-act="saveQuiz" data-live="0" style="background:var(--surface)">Save draft</button><button class="btn mint sp" data-act="saveQuiz" data-live="1">${ico('play', 15)} Save &amp; go live</button></div>`;
+}
+
+/* ===================== TEACHER: RESULTS ===================== */
+function resultData() {
+  const sel = S.resQuiz, enrich = r => { const g = gradeOf(r); return { ...r, score: g ? g.score : null, total: g ? g.total : r.total, p: g && g.total ? Math.round(g.score / g.total * 100) : 0, state: rstate(r), graded: !!(g && g.graded) }; };
+  if (sel === 'all') {
+    const by = {}; S.results.map(enrich).filter(r => r.graded).forEach(r => { const b = (by[r.sid] = by[r.sid] || { name: r.name, roll: r.roll, grade: r.grade, score: 0, total: 0, n: 0, sw: 0, cp: 0 }); b.score += r.score; b.total += r.total; b.n++; b.sw += r.sw || 0; b.cp += r.cp || 0; });
+    return { title: 'Overall (all quizzes)', rows: Object.entries(by).map(([sid, b]) => ({ id: sid, ...b, p: b.total ? Math.round(b.score / b.total * 100) : 0, state: 'overall', graded: true })).sort((a, b) => b.p - a.p) };
+  }
+  const q = quizById(sel); if (!q) return { title: '', rows: [] };
+  return { title: q.title, q, rows: S.results.filter(r => r.quizId === sel).map(enrich).sort((a, b) => b.graded - a.graded || b.p - a.p) };
+}
+function rankRows(rows) { let last = null, rk = 0; return rows.map((r, i) => { if (r.p !== last) { rk = i + 1; last = r.p; } return { ...r, rank: rk }; }); }
+function podiumHTML(rows) {
+  const top = rows.filter(r => r.graded).slice(0, 3); if (top.length < 2) return '';
+  const order = [1, 0, 2].filter(i => top[i]), hs = { 0: 120, 1: 90, 2: 70 }, cs = { 0: 'var(--sun)', 1: '#cbd5e1', 2: '#d9894a' };
+  return `<div class="card" style="margin-top:.8rem;padding-bottom:0"><div class="podium">${order.map(i => { const r = top[i]; return `<div class="pcol">${avatar(r.name, 46)}<div class="b sm" style="max-width:120px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.name.split(' ')[0])}</div><div class="xs mut">${r.p}%</div><div class="pbar" style="height:${hs[i]}px;background:linear-gradient(180deg,${cs[i]},transparent)"><b>${i + 1}</b></div></div>`; }).join('')}</div></div>`;
+}
+const quizHasWritten = id => { const q = quizById(id); return !!(q && q.questions.some(x => x.type === 'written')); };
+function tResults() {
+  if (!S.resQuiz || (S.resQuiz !== 'all' && !quizById(S.resQuiz))) S.resQuiz = (S.quizzes.find(q => S.results.some(r => r.quizId === q.id)) || {}).id || 'all';
+  const { title, rows: raw } = resultData(), rows = rankRows(raw), pass = passPct();
+  const gr = rows.filter(r => r.graded), one = S.resQuiz !== 'all';
+  const avg = gr.length ? Math.round(gr.reduce((a, r) => a + r.p, 0) / gr.length) : 0, pr = gr.length ? Math.round(gr.filter(r => r.p >= pass).length / gr.length * 100) : 0;
+  const rel = one ? rows.filter(r => r.state === 'ready').length : 0, medal = i => ['🥇', '🥈', '🥉'][i] || '';
+  return `<div class="sec" style="margin-top:0"><h2>${t('results')}</h2></div>
+  <div class="chips"><button class="chip ${S.resQuiz === 'all' ? 'on' : ''}" data-act="resSel" data-id="all">Overall</button>${S.quizzes.map(q => `<button class="chip ${S.resQuiz === q.id ? 'on' : ''}" data-act="resSel" data-id="${q.id}" dir="auto">${esc(q.title)}</button>`).join('')}</div>
+  ${pendingCount() ? `<div class="card row" style="margin-top:.8rem;border-color:var(--sun)">${ico('clock', 18)}<span class="sp b sm">${pendingCount()} submission(s) need marking or grading</span><button class="btn sm" data-act="markNow">Mark now</button></div>` : ''}
+  ${rows.length ? `<div class="grid g4" style="margin-top:.8rem">${statTile('users', 'var(--p1)', gr.length, 'Graded')}${statTile('chart', 'var(--sky)', avg + '%', 'Average')}${statTile('trophy', 'var(--sun)', (gr.length ? Math.max(...gr.map(r => r.p)) : 0) + '%', 'Highest')}${statTile('target', 'var(--mint)', pr + '%', 'Pass rate')}</div>
+  ${podiumHTML(rows)}
+  <div class="row wrap" style="margin:.9rem 0 .3rem"><button class="btn sm" data-act="cardMerit">${ico('trophy', 15)} Merit list image</button>${one && rel ? `<button class="btn sm mint" data-act="releaseAll">${ico('check', 15)} Release all (${rel})</button>` : ''}<button class="btn sm ghost" data-act="printRes">${ico('print', 15)} Print / PDF</button><button class="btn sm ghost" data-act="csvRes">${ico('down', 15)} CSV</button></div>
+  ${one ? `<div class="xs mut" style="margin-bottom:.5rem">Students see their result only after you release it. Share a result card to a parent with the chat button.</div>` : ''}
+  <div class="scroll"><table class="tbl"><thead><tr><th>Rank</th><th>Student</th><th>Score</th><th>%</th><th>Status</th><th></th></tr></thead><tbody>${rows.map(r => `<tr><td class="b">${r.graded ? (medal(r.rank - 1) || r.rank) : '–'}</td>
+    <td><div class="row" style="gap:.55rem">${avatar(r.name, 32)}<div><div class="b sm">${esc(r.name)}</div><div class="xs mut">${esc(r.grade || '')} · Roll ${r.roll}${r.sw ? ` · <span style="color:var(--coral)">${r.sw} tab switch</span>` : ''}${r.cp ? ` · <span style="color:var(--coral)">${r.cp} copy try</span>` : ''}${!one ? ` · ${r.n} quizzes` : ''}</div></div></div></td>
+    <td class="b">${r.score != null && (r.graded || r.state === 'review') ? `${r.score}/${r.total}${r.state === 'review' ? '+' : ''}` : '…'}</td><td>${r.graded ? `<span class="pill ${r.p >= pass ? 'live' : 'bad'}">${r.p}%</span>` : ''}</td>
+    <td>${one ? STATE_PILL[r.state] : ''}</td>
+    <td>${one ? `<div class="row" style="gap:.3rem;justify-content:flex-end">${r.state === 'review' ? `<button class="btn sm" data-act="grade" data-id="${r.id}">Grade</button>` : ''}${r.state === 'ready' ? `<button class="btn sm mint" data-act="release" data-id="${r.id}">Release</button>` : ''}${r.state === 'released' ? `<button class="btn sm ghost" data-act="hide" data-id="${r.id}">Hide</button>` : ''}${r.graded ? `<button class="btn sm ghost" data-act="cardRes" data-id="${r.id}" title="Share result card">${ico('chat', 14)}</button>` : ''}${(r.state === 'ready' || r.state === 'released') && quizHasWritten(r.quizId) ? `<button class="btn sm ghost" data-act="grade" data-id="${r.id}" title="Edit grading">${ico('edit', 14)}</button>` : ''}<button class="btn sm ghost" data-act="retake" data-id="${r.id}" title="Allow retake">${ico('retry', 14)}</button></div>` : ''}</td></tr>`).join('')}</tbody></table></div>` : empty('chart', 'No results for this quiz yet.')}`;
+}
+function gradeSheet(r) {
+  const q = quizById(r.quizId); if (!q) return `<div class="sheet">Quiz not found.</div>`;
+  const g = S.grades[r.id] || { wScores: {}, fb: {} }, key = S.keys[r.quizId] || [], imgs = S.gradeImgs || {};
+  return `<div class="sheet wide"><div class="row">${avatar(r.name, 40)}<div class="sp"><h3>${esc(r.name)}</h3><div class="xs mut" dir="auto">${esc(q.title)} · MCQ score ${g.mcq ?? 0}</div></div><button class="ibtn" data-act="closeModal">${xIcon(18)}</button></div>
+  <div class="col" style="margin-top:.8rem" id="gradeForm" data-rid="${r.id}">${q.questions.map((qq, i) => { if (!isWritten(qq)) return ''; const pics = imgs[i] || [];
+    return `<div class="card col" style="gap:.5rem"><div class="xs mut b">Q${i + 1} · Written · max ${qq.m}</div><div class="b" dir="auto">${esc(qq.q)}</div>
+    ${key[i] ? `<div class="xs mut b">Model answer</div><div class="sm" dir="auto" style="color:var(--mint);white-space:pre-wrap">${esc(key[i])}</div>` : ''}
+    <div class="xs mut b">Student's answer</div><div dir="auto" style="white-space:pre-wrap">${esc(r.answers[i]) || '<span class="mut">(no typed answer)</span>'}</div>
+    ${pics.length ? `<div class="col" style="gap:.5rem">${pics.map(u => `<a href="${u}" target="_blank" rel="noopener"><img src="${u}" alt="answer photo" style="width:100%;border-radius:12px;border:1px solid var(--line)"></a>`).join('')}</div>` : (S.gradeImgsLoaded ? '' : '<div class="xs mut">Loading photos…</div>')}
+    <div class="grid g2"><label class="f">Marks (0 to ${qq.m})<input type="number" min="0" max="${qq.m}" step="0.5" data-gw="${i}" value="${g.wScores && g.wScores[i] != null ? g.wScores[i] : ''}"></label><label class="f">Feedback (optional)<input data-gf="${i}" dir="auto" value="${esc((g.fb && g.fb[i]) || '')}"></label></div></div>`; }).join('')}</div>
+  <div class="row wrap" style="margin-top:1rem"><button class="btn ghost sp" data-act="saveGrade" data-rel="0">Save grading</button><button class="btn mint sp" data-act="saveGrade" data-rel="1">Save &amp; release</button></div>
+  ${Object.keys(imgs).length ? `<button class="btn sm ghost" style="margin-top:.7rem" data-act="delPhotos" data-id="${r.id}">${ico('trash', 14)} Delete photos to free space</button>` : ''}</div>`;
+}
+
+/* ===================== TEACHER: STUDENTS ===================== */
+function tStudents() {
+  const list = visStudents();
+  return `<div class="sec" style="margin-top:0"><h2>Students <span class="mut sm">${S.students.length}/${MAX_STUDENTS}</span></h2><button class="btn sm ghost" data-act="printSlips">${ico('print', 15)} Login slips</button></div>
+  ${gfChips()}
+  <details class="card" ${S.students.length ? '' : 'open'}><summary>Add a student</summary>
+  <form data-form="addStudent" class="col" style="margin-top:.6rem"><div class="grid g2"><label class="f">Roll number<input name="roll" type="number" min="1" inputmode="numeric" value="${nextFreeRoll()}" required></label>
+  <label class="f">Class<select name="grade">${gradesList().map(g => `<option ${g === S.gf ? 'selected' : ''}>${esc(g)}</option>`).join('')}</select></label>
+  <label class="f">Full name<input name="name" dir="auto" required></label><label class="f">Password (4+ characters)<input name="pw" type="text" minlength="4" maxlength="20" required autocomplete="off" placeholder="e.g. 4821 or ali786"></label></div>
+  <div class="xs mut">Roll numbers of deleted students are retired and are never given to anyone else. Avoid easy passwords like 1234.</div><button class="btn mint">${ico('plus', 16)} Create account</button></form></details>
+  <details class="card" style="margin-top:.7rem"><summary>Bulk add (many students)</summary>
+  <form data-form="bulkStudents" class="col" style="margin-top:.6rem"><label class="f">One student per line<textarea name="lines" dir="auto" rows="5" required placeholder="12, Ali Raza, ali786&#10;13, Ayesha Khan, ay4455&#10;Sana Abro"></textarea></label>
+  <div class="xs mut">Format: <b>roll, name, password</b>. If you write only a name, the next free roll and a random password are used.</div>
+  <label class="f">Class for these students<select name="grade">${gradesList().map(g => `<option ${g === S.gf ? 'selected' : ''}>${esc(g)}</option>`).join('')}</select></label><button class="btn mint">Create accounts</button></form></details>
+  <div class="grid g3" style="margin-top:.9rem">${list.map(s => `<div class="card pop"><div class="row">${avatar(s.name, 44)}<div class="sp" style="min-width:0"><div class="b" dir="auto">${esc(s.name)}</div><div class="xs mut">${esc(s.grade)} · Roll ${s.roll}</div></div><span class="pill" title="Password" style="font-family:Sora">${ico('key', 13)} ${esc(s.code)}</span></div>
+  <div class="row" style="margin-top:.7rem;gap:.4rem"><button class="btn sm vio sp" data-act="report" data-id="${s.id}">${ico('file', 14)} Report</button><button class="btn sm ghost" data-act="editStu" data-id="${s.id}" title="Edit">${ico('edit', 14)}</button><button class="btn sm ghost" data-act="delStu" data-id="${s.id}" title="Delete">${ico('trash', 14)}</button></div></div>`).join('')}</div>
+  ${list.length ? '' : empty('users', S.students.length ? 'No students in this class.' : 'No students yet. Add your first student above.')}`;
+}
+function editStuSheet(s) {
+  return `<div class="sheet"><div class="row"><h2 class="sp">Edit student</h2><button class="ibtn" data-act="closeModal">${xIcon(18)}</button></div>
+  <form data-form="editStudent" class="col" style="margin-top:.8rem"><input type="hidden" name="id" value="${s.id}"><div class="mut sm">Roll number ${s.roll} cannot be changed.</div>
+  <label class="f">Full name<input name="name" dir="auto" value="${esc(s.name)}" required></label><label class="f">Class<select name="grade">${gradesList().map(g => `<option ${g === s.grade ? 'selected' : ''}>${esc(g)}</option>`).join('')}</select></label>
+  <label class="f">New password (leave empty to keep: ${esc(s.code)})<input name="pw" type="text" minlength="4" maxlength="20" autocomplete="off"></label><button class="btn mint">Save changes</button></form></div>`;
+}
+
+/* ===================== TEACHER: ATTENDANCE ===================== */
+function tAttendance() {
+  const list = visStudents(), d = S.attDraft, c = k => list.filter(s => d[s.id] === k).length;
+  return `<div class="sec" style="margin-top:0"><h2>${t('attendance')}</h2><input type="date" data-chg="attDate" value="${S.attDate}" style="width:auto"></div>${gfChips()}
+  <div class="row wrap" style="margin-bottom:.8rem"><span class="pill live">${c('P')} present</span><span class="pill bad">${c('A')} absent</span><span class="pill draft">${c('L')} leave</span><span class="sp"></span><button class="btn sm ghost" data-act="allP">${ico('check', 14)} Mark all present</button></div>
+  <div class="col" style="gap:.5rem">${list.map(s => `<div class="card row" style="padding:.55rem .9rem">${avatar(s.name, 36)}<div class="sp" style="min-width:0"><div class="b sm" dir="auto" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(s.name)}</div><div class="xs mut">${esc(s.grade)} · Roll ${s.roll}</div></div>
+  <div class="seg" style="width:150px">${[['P', 'ok'], ['A', 'bad'], ['L', 'warn']].map(([k, cl]) => `<button data-act="att" data-id="${s.id}" data-v="${k}" class="${cl} ${d[s.id] === k ? 'on' : ''}">${k}</button>`).join('')}</div></div>`).join('')}</div>
+  ${list.length ? `<button class="btn mint block" style="margin-top:1rem" data-act="saveAtt">${ico('check', 17)} Save attendance${S.gf === 'all' ? '' : ' for ' + esc(S.gf)}</button>` : empty('users', 'Add students first.')}`;
+}
+
+/* ===================== TEACHER: NOTICES ===================== */
+function tNotices() {
+  const list = [...S.notices].sort((a, b) => b.at - a.at);
+  return `<div class="sec" style="margin-top:0"><h2>${t('notices')}</h2></div>
+  <form data-form="notice" class="card col"><label class="f">Title<input name="title" dir="auto" required></label><label class="f">Message<textarea name="body" dir="auto" required></textarea></label>
+  <label class="row b sm" style="gap:.6rem"><input type="checkbox" name="imp"> Mark as important</label><button class="btn vio">${ico('bell', 16)} Post notice</button></form>
+  <div class="col" style="margin-top:.9rem">${list.map(n => `<div class="row" style="align-items:flex-start"><div class="sp">${noticeCard(n)}</div>${ib('trash', 'delNotice', `data-id="${n.id}"`, 'Delete')}</div>`).join('')}</div>`;
+}
+
+/* ===================== TEACHER: SHEETS ===================== */
+function settingsSheet() {
+  const cur = document.documentElement.dataset.theme;
+  return `<div class="sheet"><div class="row"><h2 class="sp">Settings</h2><button class="ibtn" data-act="closeModal">${xIcon(18)}</button></div>
+  <form data-form="settings" class="col" style="margin-top:.8rem"><label class="f">School name<input name="school" value="${esc(schoolName())}" required></label>
+  <label class="f">Pass percentage<input name="pass" type="number" min="1" max="100" value="${passPct()}"></label>
+  <label class="f">Classes (comma separated)<input name="grades" value="${esc(gradesList().join(', '))}"></label>
+  <label class="f">Subjects (comma separated)<input name="subjects" value="${esc(subjectsList().join(', '))}"></label><button class="btn mint">Save settings</button></form>
+  <div class="b sm" style="margin:1rem 0 .5rem">Theme</div><div class="seg">${THEMES.map(x => `<button data-act="setTheme" data-v="${x.id}" class="${cur === x.id ? 'on' : ''}">${x.name}</button>`).join('')}</div>
+  ${DEMO ? `<button class="btn sm ghost" data-act="demoReset" style="margin-top:.8rem">Reset demo data</button>` : ''}</div>`;
+}
+
+const reportRows = s => S.results.filter(r => r.sid === s.id).map(r => { const g = gradeOf(r); return g && g.graded ? { ...r, score: g.score, total: g.total, p: g.total ? Math.round(g.score / g.total * 100) : 0 } : null; }).filter(Boolean).sort((a, b) => a.at - b.at);
+function reportSheet(s) {
+  const rs = reportRows(s);
+  const att = S.reportAtt || [], ap = attPctOf(att), avg = rs.length ? Math.round(rs.reduce((a, r) => a + r.p, 0) / rs.length) : 0;
+  return `<div class="sheet wide"><div class="row"><h2 class="sp">Progress report</h2><button class="ibtn" data-act="closeModal">${xIcon(18)}</button></div>
+  <div class="row" style="margin:.8rem 0">${avatar(s.name, 54)}<div class="sp"><h3 dir="auto">${esc(s.name)}</h3><div class="mut sm">${esc(s.grade)} · Roll ${s.roll}</div></div><div class="ring" style="--p:${avg}"><i>${avg}%</i></div></div>
+  <div class="grid" style="grid-template-columns:repeat(3,1fr)">${statTile('quiz', 'var(--p1)', rs.length, 'Quizzes')}${statTile('star', 'var(--sun)', rs.reduce((a, r) => a + starsOf(r.p, passPct()), 0), 'Stars')}${statTile('cal', 'var(--mint)', ap === null ? '–' : ap + '%', 'Attendance')}</div>
+  <div class="col" style="margin:.9rem 0">${rs.map(r => `<div><div class="row sm"><span class="sp" dir="auto">${esc(r.title)}</span><b>${r.score}/${r.total} · ${r.p}%</b></div><div class="bar"><i style="width:${r.p}%"></i></div></div>`).join('') || '<div class="mut">No results yet.</div>'}</div>
+  <label class="f">Teacher remarks<textarea id="remark" dir="auto" placeholder="e.g. Good progress in Maths. Needs more practice in English.">${esc(S.reportRemark || '')}</textarea></label>
+  <div class="row wrap" style="margin-top:.8rem"><button class="btn mint sp" data-act="cardReport" data-id="${s.id}">${ico('chat', 16)} Report card image</button><button class="btn ghost sp" data-act="printReport" data-id="${s.id}">${ico('print', 16)} Print / PDF</button></div></div>`;
+}
+
+/* ===================== PRINT HELPERS ===================== */
+const PRINT_CSS = `*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#111;padding:18px;-webkit-print-color-adjust:exact;print-color-adjust:exact}h1{margin:0;font-size:22px}h2{font-size:16px;margin:4px 0 12px;color:#444}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #bbb;padding:6px 8px;text-align:left}th{background:#eee}.bar{height:10px;background:#e5e5e5;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:#2563eb}.slips{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.slip{border:2px dashed #888;border-radius:10px;padding:12px;text-align:center;page-break-inside:avoid}.slip b{font-size:26px;letter-spacing:6px;display:block;margin:6px 0}.row{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin-top:8px}`;
+function printHTML(html) {
+  const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(f);
+  const d = f.contentWindow.document; d.open(); d.write(`<!doctype html><meta charset="utf-8"><style>${PRINT_CSS}</style>${html}`); d.close();
+  setTimeout(() => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch { } setTimeout(() => f.remove(), 3000); }, 350);
+}
+/* ===================== STATE ===================== */
+const S = {
+  gf: 'all', loading: true, user: null, role: null, loginRole: 'student', route: 'home',
+  settings: null, grades: {}, gradeImgs: {}, gradeImgsLoaded: false, cardFile: null, me: null, meLoaded: false, students: [], quizzes: [], keys: {}, results: [], notices: [], att: [],
+  attDate: todayStr(), attDraft: {}, attLoaded: false, resQuiz: null, draft: null, attempt: null, reportAtt: [], reportRemark: ''
+};
+const app = $('#app'), modal = $('#modal');
+const ACT = {}, FORMS = {}, CHG = {};
+const isTeacherEmail = e => String(e).toLowerCase() === (DEMO ? DEMO_TEACHER : TEACHER_EMAIL.toLowerCase());
+
+/* ===================== RENDER ===================== */
+function render() {
+  let html = '', nav = false;
+  const T = { home: tHome, quizzes: tQuizzes, quizEdit: tQuizEdit, results: tResults, students: tStudents, att: tAttendance, notices: tNotices };
+  const St = { home: stuHome, results: stuResults, att: stuAttendance };
+  if (S.loading) html = `<div class="login"><div class="logo pop">🎓</div></div>`;
+  else if (!S.user) html = viewLogin();
+  else if (S.attempt) html = viewAttempt();
+  else if (S.role === 'teacher') { nav = true; html = teacherShell((T[S.route] || tHome)()); }
+  else { nav = true; html = studentShell((St[S.route] || stuHome)()); }
+  document.body.classList.toggle('has-nav', nav);
+  app.innerHTML = html;
+  if (S.attempt) tick();
+}
+let dirty = false;
+const typing = () => { const a = document.activeElement; return a && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && app.contains(a); };
+function softRender() {
+  if (S.attempt || S.route === 'quizEdit' || S.loading) return;
+  if (typing()) { dirty = true; return; }
+  const y = scrollY; render(); scrollTo(0, y);
+}
+document.addEventListener('focusout', () => { if (dirty) setTimeout(() => { if (!typing()) { dirty = false; softRender(); } }, 150); });
+
+function toast(msg, bad) { const el = $('#toast'); el.textContent = msg; el.className = 'on' + (bad ? ' bad' : ''); clearTimeout(toast.t); toast.t = setTimeout(() => el.className = '', 2600); }
+let askRes = null;
+function openModal(html) { modal.innerHTML = html; modal.classList.add('on'); }
+function closeModal() { modal.classList.remove('on'); modal.innerHTML = ''; if (askRes) { const r = askRes; askRes = null; r(false); } }
+modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+function ask(msg) { return new Promise(res => { askRes = res; openModal(`<div class="sheet c"><div style="font-size:2.6rem">🤔</div><h3 style="margin:.4rem 0 1rem">${esc(msg)}</h3><div class="row"><button class="btn ghost sp" data-act="askNo">${t('cancel')}</button><button class="btn coral sp" data-act="askYes">${t('yes')}</button></div></div>`); }); }
+ACT.askYes = () => { const r = askRes; askRes = null; closeModal(); r && r(true); };
+ACT.askNo = () => closeModal();
+ACT.closeModal = closeModal;
+function confetti() {
+  const c = document.createElement('canvas'); c.id = 'confetti'; c.width = innerWidth; c.height = innerHeight; document.body.appendChild(c); const x = c.getContext('2d');
+  const ps = Array.from({ length: 140 }, () => ({ x: Math.random() * c.width, y: -20 - Math.random() * c.height * .4, r: 5 + Math.random() * 7, vx: (Math.random() - .5) * 3, vy: 2 + Math.random() * 4, c: PALETTE[Math.floor(Math.random() * PALETTE.length)], a: Math.random() * 6 })); let f = 0;
+  (function loop() { x.clearRect(0, 0, c.width, c.height); ps.forEach(p => { p.x += p.vx; p.y += p.vy; p.a += .1; x.fillStyle = p.c; x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * .6); x.restore(); }); if (++f < 160) requestAnimationFrame(loop); else c.remove(); })();
+}
+
+/* ===================== EVENT DELEGATION ===================== */
+document.addEventListener('click', async e => {
+  const el = e.target.closest('[data-act]'); if (!el || el.tagName === 'INPUT' && el.type === 'date') return;
+  const fn = ACT[el.dataset.act]; if (!fn) return;
+  try { await fn(el, e); } catch (err) { console.error(err); toast('Error: ' + (err.message || err), true); }
+});
+document.addEventListener('submit', async e => {
+  const f = e.target.closest('[data-form]'); if (!f) return; e.preventDefault();
+  try { await FORMS[f.dataset.form](new FormData(f), f); } catch (err) { console.error(err); toast('Error: ' + (err.message || err), true); }
+});
+const draftSync = e => {
+  const el = e.target, d = S.draft; if (!d) return;
+  if (el.dataset.dh) { const k = el.dataset.dh; d[k] = el.type === 'checkbox' ? el.checked : (k === 'mins' ? +el.value : el.value); }
+  else if (el.dataset.dq !== undefined) { const q = d.questions[+el.dataset.dq], f = el.dataset.f; if (f === 'q') q.q = el.value; else if (f === 'm') q.m = +el.value; else if (f === 'a') q.a = +el.value; else if (f === 'ma') q.ma = el.value; else q.o[+f[1]] = el.value; }
+};
+document.addEventListener('input', draftSync); document.addEventListener('change', e => { draftSync(e); const el = e.target.closest('[data-chg]'); if (el && CHG[el.dataset.chg]) CHG[el.dataset.chg](el); });
+
+/* ===================== GENERIC ACTIONS ===================== */
+ACT.theme = () => { const i = THEMES.findIndex(x => x.id === document.documentElement.dataset.theme); applyTheme(THEMES[(i + 1) % THEMES.length].id); render(); };
+ACT.setTheme = el => { applyTheme(el.dataset.v); render(); if (modal.classList.contains('on') && $('[data-form=settings]')) openModal(settingsSheet()); };
+ACT.gf = el => { S.gf = el.dataset.v; render(); };
+ACT.role = el => { S.loginRole = el.dataset.v; render(); };
+ACT.fill = el => { $('[name=roll]').value = el.dataset.r; $('[name=code]').value = el.dataset.c; };
+ACT.demoReset = () => DemoDB.reset();
+ACT.logout = async () => { if (S.role === 'teacher' || await ask(t('logout') + '?')) B.logout(); };
+ACT.nav = el => { S.route = el.dataset.v; render(); scrollTo(0, 0); };
+ACT.settings = () => openModal(settingsSheet());
+
+FORMS.login = async (fd, form) => {
+  const btn = form.querySelector('button.btn'); btn.disabled = true;
+  try {
+    let email, pw;
+    if (S.loginRole === 'student') { email = studentEmail(parseInt(fd.get('roll'), 10)); pw = codeToPw(String(fd.get('code')).trim()); }
+    else { email = String(fd.get('email')).trim().toLowerCase(); pw = fd.get('pw'); }
+    await B.login(email, pw);
+  } catch (e) { toast(e.code === 'auth/too-many-requests' ? t('tooMany') : (S.loginRole === 'student' ? t('badLogin') : 'Email or password is incorrect'), true); btn.disabled = false; }
+};
+FORMS.settings = async fd => {
+  await B.set('meta', 'settings', { school: String(fd.get('school')).trim(), pass: +fd.get('pass') || 40, grades: String(fd.get('grades')).trim(), subjects: String(fd.get('subjects')).trim() }, true);
+  closeModal(); toast('Saved');
+};
+
+/* ===================== DATA WATCHERS ===================== */
+let unsubs = [], attUnsub = null, settingsInit = false;
+function stopWatches() { unsubs.forEach(u => u()); unsubs = []; attUnsub && attUnsub(); attUnsub = null; }
+function startWatches() {
+  stopWatches();
+  const w = (c, fn, q) => unsubs.push(B.watch(c, rows => { fn(rows); softRender(); afterData(); }, q));
+  w('meta', r => {
+    S.settings = r.find(x => x.id === 'settings') || {}; if (S.settings.school) lsSet('sap_school', S.settings.school);
+    if (S.role === 'teacher' && !r.find(x => x.id === 'settings') && !settingsInit) { settingsInit = true; B.set('meta', 'settings', { school: DEFAULT_SCHOOL, pass: 40, nextRoll: 1, grades: 'Grade 6,Grade 7,Grade 8,Grade 9,Grade 10', subjects: 'English,Mathematics,Science,Social Studies,Urdu,Sindhi,Computer' }, true); }
+  });
+  w('notices', r => S.notices = r);
+  if (S.role === 'teacher') {
+    w('quizzes', r => S.quizzes = r); w('students', r => S.students = r); w('quizKeys', r => { S.keys = {}; r.forEach(k => S.keys[k.id] = k.answers); }); w('results', r => S.results = r); w('grades', r => { S.grades = {}; r.forEach(g => S.grades[g.id] = g); }); watchAtt();
+  } else {
+    const q = ['email', S.user.email];
+    w('quizzes', r => S.quizzes = r, ['status', 'live']);
+    w('students', r => { S.me = r[0] || null; S.meLoaded = true; }, q); w('results', r => S.results = r, q); w('attendance', r => S.att = r, q);
+  }
+}
+function watchAtt() {
+  attUnsub && attUnsub(); S.attLoaded = false;
+  attUnsub = B.watch('attendance', rows => { if (!S.attLoaded) { S.attDraft = {}; rows.forEach(r => S.attDraft[r.sid] = r.status); S.attLoaded = true; softRender(); } }, ['date', S.attDate]);
+}
+CHG.attDate = el => { S.attDate = el.value || todayStr(); S.attDraft = {}; watchAtt(); render(); };
+
+/* ---------- marking: grades are teacher-only; students see a result only after release ---------- */
+const marking = new Set();
+function computeGrade(r, q, key) {
+  let mcq = 0; q.questions.forEach((qq, i) => { if (qq.type !== 'written' && r.answers[i] === key[i]) mcq += +qq.m || 0; });
+  return { mcq, score: mcq, total: q.total, graded: !q.questions.some(x => x.type === 'written'), wScores: {}, fb: {}, markedAt: Date.now() };
+}
+async function releaseResult(r, g, q, key) {
+  const upd = { status: 'released', score: g.score, total: g.total, wScores: g.wScores || {}, fb: g.fb || {} };
+  if (q.reveal) { upd.key = key; upd.qs = q.questions; }
+  await B.set('results', r.id, upd, true);
+}
+async function markResult(r, q, key) {
+  if (r.status === 'released' || S.grades[r.id] || marking.has(r.id) || !q || !key) return; marking.add(r.id);
+  try { const g = computeGrade(r, q, key); S.grades[r.id] = g; await B.set('grades', r.id, g); if (g.graded && !q.hold) await releaseResult(r, g, q, key); }
+  catch (e) { console.error(e); delete S.grades[r.id]; } finally { marking.delete(r.id); }
+}
+function afterData() { if (S.role === 'teacher') S.results.forEach(r => markResult(r, quizById(r.quizId), S.keys[r.quizId])); }
+ACT.markNow = () => { afterData(); toast('Marking…'); };
+const resultById = id => S.results.find(x => x.id === id);
+ACT.release = async el => { const r = resultById(el.dataset.id), q = quizById(r.quizId); await releaseResult(r, S.grades[r.id], q, S.keys[q.id]); toast('Result released to the student'); };
+ACT.releaseAll = async () => {
+  const rows = S.results.filter(r => r.quizId === S.resQuiz && rstate(r) === 'ready'); if (!rows.length) return;
+  if (!await ask(`Release ${rows.length} result(s) to students?`)) return;
+  for (const r of rows) await releaseResult(r, S.grades[r.id], quizById(r.quizId), S.keys[r.quizId]); toast(`${rows.length} result(s) released`);
+};
+ACT.hide = async el => {
+  const r = resultById(el.dataset.id); if (!S.grades[r.id]) { const g = { mcq: r.score, score: r.score, total: r.total, graded: true, wScores: r.wScores || {}, fb: r.fb || {} }; S.grades[r.id] = g; await B.set('grades', r.id, g); }
+  await B.set('results', r.id, { status: 'submitted', score: null, total: null, key: null, qs: null, wScores: null, fb: null }, true); toast('Result hidden from the student');
+};
+ACT.grade = async el => {
+  const r = resultById(el.dataset.id); S.gradeImgs = {}; S.gradeImgsLoaded = false; openModal(gradeSheet(r));
+  let doc = null; try { doc = await B.get('answerImages', r.id); } catch (e) { console.error(e); }
+  S.gradeImgs = (doc && doc.imgs) || {}; S.gradeImgsLoaded = true; if (modal.classList.contains('on') && $('#gradeForm')) openModal(gradeSheet(r));
+};
+ACT.saveGrade = async el => {
+  const form = $('#gradeForm'), r = resultById(form.dataset.rid), q = quizById(r.quizId), key = S.keys[q.id] || [], g0 = S.grades[r.id] || computeGrade(r, q, key), wScores = {}, fb = {}; let sum = 0;
+  for (const inp of form.querySelectorAll('[data-gw]')) {
+    const i = +inp.dataset.gw, max = +q.questions[i].m, v = parseFloat(inp.value);
+    if (inp.value === '' || isNaN(v) || v < 0 || v > max) { inp.focus(); return toast(`Q${i + 1}: enter marks between 0 and ${max}`, true); }
+    wScores[i] = v; sum += v; const f = form.querySelector(`[data-gf="${i}"]`).value.trim(); if (f) fb[i] = f;
+  }
+  const g = { ...g0, wScores, fb, score: (g0.mcq || 0) + sum, total: q.total, graded: true, markedAt: Date.now() };
+  S.grades[r.id] = g; await B.set('grades', r.id, g);
+  if (el.dataset.rel === '1' || r.status === 'released') await releaseResult(r, g, q, key);
+  closeModal(); toast(el.dataset.rel === '1' || r.status === 'released' ? 'Saved and released' : 'Grading saved');
+};
+ACT.delPhotos = async el => { if (!await ask('Delete the answer photos for this student? This cannot be undone.')) return; await B.del('answerImages', el.dataset.id); S.gradeImgs = {}; openModal(gradeSheet(resultById(el.dataset.id))); toast('Photos deleted'); };
+
+/* ===================== STUDENT: QUIZ ATTEMPT ===================== */
+let timer = null, submitting = false, retries = 0;
+const attKey = () => `sap_att_${S.attempt.quizId}_${S.me.id}`;
+const persist = () => { const a = { ...S.attempt }; delete a.anim; lsSet(attKey(), JSON.stringify(a)); };
+ACT.intro = el => { const q = quizById(el.dataset.id); if (q) openModal(introSheet(q)); };
+ACT.begin = el => {
+  closeModal(); const q = quizById(el.dataset.id);
+  if (!q || q.status !== 'live') return toast('This quiz is no longer live', true);
+  if (S.results.find(r => r.quizId === q.id)) return toast(t('done'));
+  let a = null; try { a = JSON.parse(lsGet(`sap_att_${q.id}_${S.me.id}`)); } catch { }
+  if (!a) a = { quizId: q.id, quiz: q, imgs: {}, cp: 0, order: shuffleSeed(q.questions.map((_, i) => i), S.me.id + q.id), answers: {}, i: 0, endAt: Date.now() + q.mins * 60000, sw: 0 };
+  a.imgs = a.imgs || {}; a.anim = true; S.attempt = a; persist(); retries = 0; render(); clearInterval(timer); timer = setInterval(tick, 500);
+};
+function tick() {
+  const a = S.attempt; if (!a) { clearInterval(timer); return; }
+  const q = a.quiz; if (!q) return;
+  const rem = Math.max(0, a.endAt - Date.now()), m = Math.floor(rem / 60000), s = Math.floor(rem % 60000 / 1000);
+  const el = $('#tm'); if (el) el.textContent = `${m}:${String(s).padStart(2, '0')}`;
+  const r = $('#tring'); if (r) { r.style.strokeDashoffset = 157 * (1 - rem / (q.mins * 60000)); r.style.stroke = rem < 60000 ? 'var(--coral)' : 'var(--mint)'; }
+  if (rem <= 0) submitAttempt(true);
+}
+ACT.pick = el => { const a = S.attempt; a.answers[a.order[a.i]] = +el.dataset.j; a.anim = false; persist(); render(); };
+ACT.nextq = () => { const a = S.attempt; if (a.i < a.order.length - 1) { a.i++; a.anim = true; persist(); render(); scrollTo(0, 0); } };
+ACT.prevq = () => { const a = S.attempt; if (a.i > 0) { a.i--; a.anim = true; persist(); render(); } };
+ACT.goq = el => { S.attempt.i = +el.dataset.i; S.attempt.anim = true; persist(); render(); };
+ACT.askSubmit = () => openModal(submitSheet());
+let pt = null; const persistSoon = () => { clearTimeout(pt); pt = setTimeout(() => S.attempt && persist(), 500); };
+document.addEventListener('input', e => { const el = e.target; if (el.dataset && el.dataset.wa !== undefined && S.attempt) { S.attempt.answers[+el.dataset.wa] = el.value; persistSoon(); const q = $(`.qn.cur`); if (q) q.classList.toggle('ans', el.value.trim().length > 0 || ((S.attempt.imgs[+el.dataset.wa] || []).length > 0)); } });
+function compressImage(file, maxW = 900, q = .62) {
+  return new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => { const im = new Image(); im.onload = () => { let w = im.width, h = im.height; if (w > maxW) { h = Math.round(h * maxW / w); w = maxW; } const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(im, 0, 0, w, h); let qq = q, out = c.toDataURL('image/jpeg', qq); while (out.length > 140000 && qq > .3) { qq -= .08; out = c.toDataURL('image/jpeg', qq); } res(out); }; im.onerror = rej; im.src = fr.result; }; fr.onerror = rej; fr.readAsDataURL(file); });
+}
+document.addEventListener('change', async e => {
+  const el = e.target; if (!el.dataset || el.dataset.wphoto === undefined || !S.attempt || !el.files[0]) return;
+  const a = S.attempt, k = +el.dataset.wphoto, total = Object.values(a.imgs).reduce((n, l) => n + l.length, 0);
+  if (total >= 6) return toast('Maximum 6 photos per quiz', true);
+  try { toast('Adding photo…'); const u = await compressImage(el.files[0]); (a.imgs[k] = a.imgs[k] || []).push(u); persist(); a.anim = false; render(); toast('Photo added'); } catch (err) { console.error(err); toast('Could not read this photo', true); }
+});
+ACT.rmImg = el => { const a = S.attempt; a.imgs[+el.dataset.k].splice(+el.dataset.n, 1); persist(); a.anim = false; render(); };
+ACT.doSubmit = () => submitAttempt(false);
+async function submitAttempt(auto) {
+  if (submitting || !S.attempt) return; submitting = true; closeModal();
+  const a = S.attempt, q = a.quiz, me = S.me, key = attKey(), id = `${q.id}_${me.id}`;
+  const answers = q.questions.map((qq, i) => isWritten(qq) ? String(a.answers[i] || '').slice(0, 2000) : (a.answers[i] !== undefined ? a.answers[i] : -1));
+  const imgs = {}; Object.entries(a.imgs || {}).forEach(([k, l]) => { if (l.length) imgs[k] = l; });
+  const imgBytes = Object.values(imgs).flat().reduce((n, u) => n + u.length, 0);
+  if (imgBytes > 900000) { submitting = false; return toast('Photos are too large. Remove one or two and try again.', true); }
+  const res = { quizId: q.id, sid: me.id, email: me.email, name: me.name, roll: me.roll, grade: me.grade, title: q.title, subject: q.subject, answers, total: q.total, status: 'submitted', at: Date.now(), sw: a.sw || 0, cp: a.cp || 0 };
+  try {
+    if (imgBytes) await B.set('answerImages', id, { quizId: q.id, sid: me.id, email: me.email, imgs, at: Date.now() });
+    await B.set('results', id, res);
+    try { localStorage.removeItem(key); } catch { }
+    clearInterval(timer); S.attempt = null; S.route = 'home'; submitting = false; render(); openModal(doneSheet()); confetti();
+    if (DEMO) { const ks = await B.list('quizKeys'); const k = ks.find(x => x.id === q.id); if (k) markResult({ ...res, id }, q, k.answers); }
+  } catch (e) {
+    console.error(e); submitting = false;
+    if (++retries > 5) { toast('Could not submit. Please tell your teacher.', true); return; }
+    toast('Network issue. Retrying…', true); setTimeout(() => submitAttempt(auto), 3000);
+  }
+}
+/* ---------- copy protection (deters casual copying; cannot stop a phone camera or screenshot) ---------- */
+const bump = () => { if (!S.attempt) return; S.attempt.cp = (S.attempt.cp || 0) + 1; persist(); toast('Copying is disabled during the quiz', true); };
+['copy', 'cut', 'paste'].forEach(ev => document.addEventListener(ev, e => { if (S.attempt) { e.preventDefault(); bump(); } }));
+document.addEventListener('contextmenu', e => { if (S.attempt) { e.preventDefault(); bump(); } });
+document.addEventListener('dragstart', e => { if (S.attempt) e.preventDefault(); });
+document.addEventListener('selectstart', e => { if (!S.attempt) return; const n = e.target.nodeType === 3 ? e.target.parentElement : e.target; if (!(n && n.closest && n.closest('textarea'))) e.preventDefault(); });
+document.addEventListener('keydown', e => {
+  if (!S.attempt) return; const k = (e.key || '').toLowerCase(), inTa = e.target && e.target.tagName === 'TEXTAREA';
+  if ((e.ctrlKey || e.metaKey) && ['c', 'v', 'p', 's', 'u'].includes(k)) { e.preventDefault(); bump(); }
+  else if ((e.ctrlKey || e.metaKey) && ['a', 'x'].includes(k) && !inTa) { e.preventDefault(); bump(); }
+  if (k === 'printscreen') { try { navigator.clipboard.writeText(''); } catch { } bump(); }
+});
+window.addEventListener('beforeprint', () => { if (S.attempt) bump(); });
+document.addEventListener('visibilitychange', () => {
+  const a = S.attempt; if (!a) return;
+  if (document.hidden) { a.sw = (a.sw || 0) + 1; persist(); }
+  else if (a.sw >= 3) { toast('3 tab switches — auto submit', true); submitAttempt(true); }
+  else if (a.sw) { toast(`⚠️ ${t('tabWarn')} ${a.sw}/3`, true); render(); }
+});
+ACT.review = el => { const r = S.results.find(x => x.id === el.dataset.id); if (r) openModal(reviewSheet(r)); };
+
+/* ===================== TEACHER: QUIZ EDITOR ===================== */
+const blankQ = () => ({ t: 'm', q: '', o: ['', '', '', ''], a: 0, m: 1, ma: '' });
+const newDraft = () => ({ title: '', subject: subjectsList()[0], grade: 'All', mins: 10, reveal: true, hold: false, questions: [blankQ()] });
+ACT.newQuiz = () => { S.draft = newDraft(); S.route = 'quizEdit'; render(); scrollTo(0, 0); };
+ACT.editQuiz = async el => {
+  const q = quizById(el.dataset.id), key = S.keys[q.id] || [];
+  if (S.results.some(r => r.quizId === q.id) && !await ask('This quiz already has results. Changing questions may affect marks. Edit anyway?')) return;
+  S.draft = { id: q.id, status: q.status, createdAt: q.createdAt, title: q.title, subject: q.subject, grade: q.grade, mins: q.mins, reveal: !!q.reveal, hold: !!q.hold, questions: q.questions.map((x, i) => x.type === 'written' ? { t: 'w', q: x.q, o: ['', '', '', ''], a: 0, m: x.m, ma: typeof key[i] === 'string' ? key[i] : '' } : { t: 'm', q: x.q, o: [0, 1, 2, 3].map(j => x.o[j] || ''), a: typeof key[i] === 'number' ? key[i] : 0, m: x.m, ma: '' }) };
+  S.route = 'quizEdit'; render(); scrollTo(0, 0);
+};
+ACT.qtype = el => { S.draft.questions[+el.dataset.i].t = el.dataset.v; render(); };
+ACT.addQ = () => { S.draft.questions.push(blankQ()); render(); setTimeout(() => scrollTo(0, document.body.scrollHeight), 50); };
+ACT.rmQ = async el => { if (S.draft.questions.length < 2) return toast('A quiz needs at least 1 question', true); S.draft.questions.splice(+el.dataset.i, 1); render(); };
+function parseBulk(txt) {
+  const out = []; let cur = null; const push = () => { if (cur && cur.q && cur.o.length >= 2) { while (cur.o.length < 4) cur.o.push(''); out.push(cur); } };
+  for (let line of txt.split(/\r?\n/)) {
+    line = line.trim(); if (!line) continue;
+    const wm = line.match(/^(?:W|Written)\s*[:\-]\s*(.+)$/i); if (wm) { push(); out.push({ t: 'w', q: wm[1].trim(), o: ['', '', '', ''], a: 0, m: 2, ma: '' }); cur = null; continue; }
+    const am = line.match(/^(?:ans(?:wer)?)\s*[:\-]\s*\(?([A-Da-d1-4])/i); if (am && cur) { cur.a = 'abcd1234'.indexOf(am[1].toLowerCase()) % 4; continue; }
+    const om = line.match(/^\(?([A-Da-d1-4])[\).:\-]\s*(.+)$/);
+    if (om && cur && cur.o.length < 4) { let v = om[2].trim(), ok = /[*✓]$/.test(v); v = v.replace(/\s*[*✓]+$/, ''); cur.o.push(v); if (ok) cur.a = cur.o.length - 1; continue; }
+    push(); cur = { t: 'm', ma: '', q: line.replace(/^(?:Q\.?\s*)?\d*\s*[\).:\-]\s*/i, '').trim() || line, o: [], a: 0, m: 1 };
+  }
+  push(); return out;
+}
+ACT.bulkAdd = () => {
+  const qs = parseBulk($('#bulk').value); if (!qs.length) return toast('No questions recognised. Please check the format.', true);
+  const d = S.draft; if (d.questions.length === 1 && !d.questions[0].q.trim()) d.questions = []; d.questions.push(...qs); render(); toast(`${qs.length} questions added`);
+};
+ACT.saveQuiz = async el => {
+  const d = S.draft, live = el.dataset.live === '1';
+  if (!d.title.trim()) return toast('Please enter a title', true);
+  const qs = [], ans = [];
+  for (const [i, q] of d.questions.entries()) {
+    if (q.t === 'w') { if (!q.q.trim()) return toast(`Q${i + 1}: question is empty`, true); qs.push({ type: 'written', q: q.q.trim(), o: [], m: Math.max(1, +q.m || 1) }); ans.push((q.ma || '').trim()); continue; }
+    const opts = q.o.map((x, j) => ({ x: x.trim(), j })).filter(o => o.x);
+    if (!q.q.trim()) return toast(`Q${i + 1}: question is empty`, true);
+    if (opts.length < 2) return toast(`Q${i + 1}: at least 2 options needed`, true);
+    if (!q.o[q.a] || !q.o[q.a].trim()) return toast(`Q${i + 1}: select the correct answer`, true);
+    ans.push(opts.findIndex(o => o.j === q.a)); qs.push({ q: q.q.trim(), o: opts.map(o => o.x), m: Math.max(1, +q.m || 1) });
+  }
+  const id = d.id || 'q_' + uid();
+  await B.set('quizzes', id, { title: d.title.trim(), subject: d.subject, grade: d.grade, mins: Math.max(1, +d.mins || 10), reveal: !!d.reveal, hold: !!d.hold, status: live ? 'live' : (d.status || 'draft'), createdAt: d.createdAt || Date.now(), total: qs.reduce((a, q) => a + q.m, 0), questions: qs });
+  await B.set('quizKeys', id, { answers: ans });
+  S.draft = null; S.route = 'quizzes'; render(); scrollTo(0, 0); toast(live ? 'Quiz is live' : 'Draft saved');
+};
+ACT.qstatus = async el => { if (el.dataset.v === 'closed' && !await ask('Stop this quiz? Students who have not submitted yet will not be able to submit.')) return; await B.set('quizzes', el.dataset.id, { status: el.dataset.v }, true); toast(el.dataset.v === 'live' ? 'Quiz is live' : 'Quiz stopped'); };
+ACT.dupQuiz = async el => { const q = quizById(el.dataset.id), id = 'q_' + uid(); const { id: _, ...rest } = q; await B.set('quizzes', id, { ...rest, title: q.title + ' (copy)', status: 'draft', createdAt: Date.now() }); await B.set('quizKeys', id, { answers: S.keys[q.id] || [] }); toast('Quiz duplicated'); };
+ACT.delQuiz = async el => { if (!await ask('Delete this quiz and all its results?')) return; const id = el.dataset.id; for (const r of S.results.filter(r => r.quizId === id)) await B.del('results', r.id); await B.del('quizKeys', id); await B.del('quizzes', id); toast('Deleted'); };
+
+/* ===================== TEACHER: RESULTS ===================== */
+ACT.resSel = el => { S.resQuiz = el.dataset.id; render(); };
+ACT.retake = async el => { if (await ask('Delete this result and allow the student to retake?')) { await B.del('results', el.dataset.id); toast('The student can retake the quiz'); } };
+const resRows = () => rankRows(resultData().rows).filter(r => r.graded);
+const download = (name, text) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + text], { type: 'text/csv' })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); };
+ACT.csvRes = () => { const { title } = resultData(); download(`${title.replace(/[^\w ]/g, '') || 'results'}.csv`, 'Rank,Name,Roll,Score,Total,Percent\n' + resRows().map(r => [r.rank, `"${r.name}"`, r.roll, r.score, r.total, r.p].join(',')).join('\n')); };
+ACT.printRes = () => { const { title } = resultData(), pass = passPct(); printHTML(`<h1>${esc(schoolName())}</h1><h2>${esc(title)} — Result sheet · ${new Date().toLocaleDateString('en-GB')}</h2><table><tr><th>Rank</th><th>Name</th><th>Roll</th><th>Score</th><th>%</th><th>Status</th></tr>${resRows().map(r => `<tr><td>${r.rank}</td><td>${esc(r.name)}</td><td>${r.roll}</td><td>${r.score}/${r.total}</td><td>${r.p}%</td><td>${r.p >= pass ? 'Pass' : 'Fail'}</td></tr>`).join('')}</table>`); };
+
+ACT.cardRes = async el => {
+  const rows = rankRows(resultData().rows), r = rows.find(x => x.id === el.dataset.id); if (!r || !r.graded) return; toast('Creating card…');
+  const c = await drawResultCard({ school: schoolName(), name: r.name, grade: r.grade || '', roll: r.roll, title: r.title, subject: r.subject, date: fmtDate(r.at), score: r.score, total: r.total, pass: passPct(), rank: r.rank, outOf: rows.filter(x => x.graded).length });
+  await showCard(c, `${r.name} - ${r.title}.png`.replace(/[^\w.\- ]/g, ''), `${r.name}: ${r.score}/${r.total} (${r.p}%) in ${r.title}`);
+};
+ACT.cardMerit = async () => {
+  const { title } = resultData(), rows = resRows(); if (!rows.length) return toast('No graded results yet', true); toast('Creating merit list…');
+  const avg = Math.round(rows.reduce((a, r) => a + r.p, 0) / rows.length), passRate = Math.round(rows.filter(r => r.p >= passPct()).length / rows.length * 100);
+  const c = await drawMeritCard({ school: schoolName(), title, date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }), rows: rows.map(r => ({ rank: r.rank, name: r.name, grade: r.grade, roll: r.roll, score: r.score, total: r.total, p: r.p })), pass: passPct(), avg, passRate });
+  await showCard(c, `Merit list - ${title}.png`.replace(/[^\w.\- ]/g, ''), `Merit list: ${title}`);
+};
+
+/* ===================== TEACHER: STUDENTS ===================== */
+async function createStudents(list, grade) {
+  if (S.students.length + list.length > MAX_STUDENTS) return toast(`Maximum ${MAX_STUDENTS} students allowed`, true);
+  const used = usedRolls(), seen = new Set(); let ok = 0;
+  for (const it of list) {
+    if (!(it.roll > 0)) { toast('Invalid roll number', true); break; }
+    if (used.has(it.roll) || seen.has(it.roll)) { toast(`Roll ${it.roll} is already used or retired`, true); break; }
+    if (it.pw.length < 4) { toast(`Password for ${it.name} must be at least 4 characters`, true); break; }
+    try { await B.createUser(studentEmail(it.roll), codeToPw(it.pw)); await B.set('students', 'r' + it.roll, { name: it.name, roll: it.roll, grade, code: it.pw, email: studentEmail(it.roll), createdAt: Date.now() }); seen.add(it.roll); ok++; }
+    catch (e) { console.error(e); toast(e.code === 'auth/email-already-in-use' ? `Roll ${it.roll} was used before and cannot be reused` : 'Could not create account: ' + (e.code || e.message), true); break; }
+  }
+  if (ok) toast(`${ok} student(s) added`); return ok;
+}
+FORMS.addStudent = async (fd, form) => { const btn = form.querySelector('button.btn'); btn.disabled = true; try { const ok = await createStudents([{ roll: parseInt(fd.get('roll'), 10), name: String(fd.get('name')).trim(), pw: String(fd.get('pw')).trim() }], fd.get('grade')); if (ok) form.reset(); } finally { btn.disabled = false; } };
+FORMS.bulkStudents = async (fd, form) => {
+  const used = usedRolls(); let nx = nextFreeRoll(); const list = [];
+  for (const line of String(fd.get('lines')).split('\n').map(x => x.trim()).filter(Boolean)) {
+    const p = line.split(',').map(x => x.trim());
+    if (p.length >= 2 && /^\d+$/.test(p[0])) list.push({ roll: +p[0], name: p[1], pw: p[2] || String(Math.floor(10000 + Math.random() * 90000)) });
+    else { while (used.has(nx)) nx++; used.add(nx); list.push({ roll: nx++, name: line, pw: String(Math.floor(10000 + Math.random() * 90000)) }); }
+  }
+  const btn = form.querySelector('button.btn'); btn.disabled = true; try { await createStudents(list, fd.get('grade')); } finally { btn.disabled = false; }
+};
+ACT.editStu = el => openModal(editStuSheet(S.students.find(x => x.id === el.dataset.id)));
+FORMS.editStudent = async fd => {
+  const s = S.students.find(x => x.id === fd.get('id')), pw = String(fd.get('pw')).trim(), upd = { name: String(fd.get('name')).trim(), grade: fd.get('grade') };
+  if (pw) { if (pw.length < 4) return toast('Password must be at least 4 characters', true); await B.changePw(s.email, codeToPw(s.code), codeToPw(pw)); upd.code = pw; }
+  await B.set('students', s.id, upd, true); closeModal(); toast('Student updated');
+};
+ACT.delStu = async el => {
+  const s = S.students.find(x => x.id === el.dataset.id); if (!await ask(`Delete ${s.name} and their results? Roll ${s.roll} will never be reused.`)) return;
+  await B.set('meta', 'settings', { retired: [...new Set([...retiredRolls(), +s.roll])] }, true);
+  for (const r of S.results.filter(r => r.sid === s.id)) { await B.del('results', r.id); await B.del('grades', r.id); await B.del('answerImages', r.id); }
+  await B.del('students', s.id); toast('Student deleted');
+};
+ACT.printSlips = () => printHTML(`<h1>${esc(schoolName())}</h1><h2>Student login slips — ${esc(location.host || 'portal')}</h2><div class="slips">${[...S.students].sort((a, b) => a.grade.localeCompare(b.grade, undefined, { numeric: true }) || a.roll - b.roll).map(s => `<div class="slip"><div><b style="font-size:15px;letter-spacing:0;display:inline">${esc(s.name)}</b> · ${esc(s.grade)}</div><div>Roll: <b style="display:inline;font-size:18px;letter-spacing:0">${s.roll}</b></div>Password<b>${esc(s.code)}</b></div>`).join('')}</div>`);
+ACT.report = async el => { const s = S.students.find(x => x.id === el.dataset.id); S.reportAtt = []; S.reportRemark = ''; openModal(reportSheet(s)); S.reportAtt = await B.list('attendance', ['sid', s.id]); if (modal.classList.contains('on') && $('#remark')) openModal(reportSheet(s)); };
+const reportCtx = s => { const rs = reportRows(s), avg = rs.length ? Math.round(rs.reduce((a, r) => a + r.p, 0) / rs.length) : 0; return { rs, avg, ap: attPctOf(S.reportAtt || []), remark: ($('#remark') || {}).value || '', stars: rs.reduce((a, r) => a + starsOf(r.p, passPct()), 0) }; };
+ACT.cardReport = async el => {
+  const s = S.students.find(x => x.id === el.dataset.id), c0 = reportCtx(s); toast('Creating report card…');
+  const c = await drawReportCard({ school: schoolName(), name: s.name, grade: s.grade, roll: s.roll, rows: c0.rs.map(r => ({ title: r.title, subject: r.subject, score: r.score, total: r.total, p: r.p })), avg: c0.avg, att: c0.ap, stars: c0.stars, remark: c0.remark, pass: passPct() });
+  await showCard(c, `${s.name} - Report card.png`.replace(/[^\w.\- ]/g, ''), `Progress report: ${s.name} (${s.grade}). Average ${c0.avg}%`);
+};
+ACT.printReport = el => { const s = S.students.find(x => x.id === el.dataset.id), { rs, avg, ap, remark } = reportCtx(s); printHTML(`<h1>${esc(schoolName())}</h1><h2>Student progress report</h2><div class="row"><b>${esc(s.name)}</b><span>Roll ${s.roll} · ${esc(s.grade)}</span><span>Date: ${new Date().toLocaleDateString('en-GB')}</span></div><div class="row"><span>Average: <b>${avg}%</b></span><span>Attendance: <b>${ap === null ? '–' : ap + '%'}</b></span><span>Quizzes: <b>${rs.length}</b></span></div><br><table><tr><th>Quiz</th><th>Subject</th><th>Score</th><th style="width:30%">Progress</th></tr>${rs.map(r => `<tr><td>${esc(r.title)}</td><td>${esc(r.subject)}</td><td>${r.score}/${r.total} (${r.p}%)</td><td><div class="bar"><i style="width:${r.p}%"></i></div></td></tr>`).join('')}</table><p style="margin-top:18px"><b>Remarks:</b> ${esc(remark)}</p><br><br><div class="row"><span>Teacher signature: ________</span><span>Parent signature: ________</span></div>`); };
+
+/* ===================== TEACHER: ATTENDANCE + NOTICES ===================== */
+ACT.att = el => { S.attDraft[el.dataset.id] = el.dataset.v; const y = scrollY; render(); scrollTo(0, y); };
+ACT.allP = () => { visStudents().forEach(s => S.attDraft[s.id] = 'P'); render(); };
+ACT.saveAtt = async () => { const d = S.attDate; await Promise.all(visStudents().map(s => B.set('attendance', `${d}_${s.id}`, { sid: s.id, email: s.email, date: d, status: S.attDraft[s.id] || 'P' }))); visStudents().forEach(s => S.attDraft[s.id] = S.attDraft[s.id] || 'P'); render(); toast('Attendance saved'); };
+FORMS.notice = async (fd, form) => { await B.set('notices', 'n_' + uid(), { title: String(fd.get('title')).trim(), body: String(fd.get('body')).trim(), priority: fd.get('imp') ? 'important' : 'normal', at: Date.now() }); form.reset(); toast('Notice posted'); };
+ACT.delNotice = async el => { if (await ask('Delete this notice?')) await B.del('notices', el.dataset.id); };
+
+/* ===================== BOOT ===================== */
+(async function boot() {
+  applyTheme(lsGet('sap_theme') || 'midnight');
+  render();
+  try {
+    B = DEMO ? DemoDB : await makeFirebase(); await B.init();
+    B.onAuth(u => {
+      S.user = u; S.loading = false;
+      if (!u) { stopWatches(); Object.assign(S, { role: null, me: null, meLoaded: false, students: [], quizzes: [], keys: {}, results: [], notices: [], att: [], grades: {}, attempt: null, route: 'home', settings: null }); closeModal(); render(); return; }
+      S.role = isTeacherEmail(u.email) ? 'teacher' : 'student'; S.route = 'home'; startWatches(); render();
+    });
+  } catch (e) { console.error(e); S.loading = false; app.innerHTML = `<div class="login"><div class="card c" style="max-width:420px"><div style="font-size:3rem">⚠️</div><h2>Connection problem</h2><p class="mut">Please check your Firebase config and internet connection.<br><small>${esc(e.message || e)}</small></p></div></div>`; }
+})();
+/* =====================================================================
+   IMAGE CARDS (canvas -> PNG). No library, drawn only when the teacher taps a button.
+   ===================================================================== */
+const CF = (w, s) => `${w} ${s}px Sora, "Plus Jakarta Sans", Arial, sans-serif`;
+const CC = { bg1: '#0b1740', bg2: '#070d21', tx: '#e9efff', mut: '#8c9fcc', blue: '#5b8cff', sky: '#38bdf8', mint: '#34d399', coral: '#fb7185', sun: '#fbbf24', line: 'rgba(140,175,255,.2)', card: 'rgba(255,255,255,.055)' };
+
+function rrect(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
+function fitText(x, text, maxW) { let t = String(text ?? ''); if (x.measureText(t).width <= maxW) return t; while (t.length > 1 && x.measureText(t + '…').width > maxW) t = t.slice(0, -1); return t + '…'; }
+function wrapText(x, text, a, b, maxW, lh, maxLines) {
+  const words = String(text || '').split(/\s+/); let line = '', n = 0;
+  for (let i = 0; i < words.length; i++) {
+    const t = line ? line + ' ' + words[i] : words[i];
+    if (x.measureText(t).width > maxW && line) { if (++n >= maxLines) { x.fillText(fitText(x, line + ' ' + words.slice(i).join(' '), maxW), a, b); return b + lh; } x.fillText(line, a, b); b += lh; line = words[i]; } else line = t;
+  }
+  if (line) { x.fillText(line, a, b); b += lh; } return b;
+}
+function starShape(x, cx, cy, R, on) {
+  x.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? R * .45 : R, an = -Math.PI / 2 + i * Math.PI / 5; x.lineTo(cx + r * Math.cos(an), cy + r * Math.sin(an)); } x.closePath();
+  x.fillStyle = on ? CC.sun : 'rgba(255,255,255,.12)'; x.fill();
+}
+async function newCard(W, H) {
+  try { await Promise.all([document.fonts.load('600 40px Sora'), document.fonts.load('700 40px Sora'), document.fonts.load('500 28px "Plus Jakarta Sans"'), document.fonts.load('700 28px "Plus Jakarta Sans"')]); } catch { }
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, W * .7, H); g.addColorStop(0, CC.bg1); g.addColorStop(.55, CC.bg2); g.addColorStop(1, '#0a1a45'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  for (const [cx, cy, r, col] of [[W * .1, 0, 520, 'rgba(70,120,255,.35)'], [W, H * .18, 480, 'rgba(167,139,250,.22)'], [W * .5, H, 600, 'rgba(34,211,238,.14)']]) { const rg = x.createRadialGradient(cx, cy, 0, cx, cy, r); rg.addColorStop(0, col); rg.addColorStop(1, 'transparent'); x.fillStyle = rg; x.fillRect(0, 0, W, H); }
+  x.strokeStyle = 'rgba(140,175,255,.07)'; x.lineWidth = 1; for (let i = 0; i < W; i += 54) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, H); x.stroke(); } for (let j = 0; j < H; j += 54) { x.beginPath(); x.moveTo(0, j); x.lineTo(W, j); x.stroke(); }
+  return { c, x, W, H };
+}
+function cardHeader({ x, W }, school, label) {
+  const g = x.createLinearGradient(60, 50, 150, 140); g.addColorStop(0, CC.blue); g.addColorStop(1, '#a78bfa'); x.fillStyle = g; rrect(x, 60, 50, 86, 86, 26); x.fill();
+  x.strokeStyle = '#fff'; x.lineWidth = 5; x.lineJoin = 'round'; x.beginPath(); x.moveTo(78, 90); x.lineTo(103, 77); x.lineTo(128, 90); x.lineTo(103, 103); x.closePath(); x.stroke(); x.beginPath(); x.moveTo(90, 98); x.lineTo(90, 112); x.quadraticCurveTo(103, 122, 116, 112); x.lineTo(116, 98); x.stroke();
+  x.textAlign = 'left'; x.fillStyle = CC.tx; x.font = CF(700, 40); x.fillText(fitText(x, school, W - 260), 162, 92);
+  x.fillStyle = CC.mut; x.font = CF(600, 22); try { x.letterSpacing = '5px'; } catch { } x.fillText(label, 164, 128); try { x.letterSpacing = '0px'; } catch { }
+}
+function avatarDot(x, cx, cy, r, name) { x.fillStyle = colorOf(name); x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.fill(); x.fillStyle = '#10183a'; x.font = CF(700, r * .8); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(initials(name), cx, cy + 2); x.textBaseline = 'alphabetic'; x.textAlign = 'left'; }
+function pill(x, text, cx, cy, w, h, color, filled) { rrect(x, cx - w / 2, cy - h / 2, w, h, h / 2); x.fillStyle = filled ? color : color + '2e'; x.fill(); x.strokeStyle = color; x.lineWidth = 2; x.stroke(); x.fillStyle = filled ? '#04210f' : color; x.font = CF(700, h * .42); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, cx, cy + 2); x.textBaseline = 'alphabetic'; x.textAlign = 'left'; }
+function cardFooter({ x, W, H }, school) { x.strokeStyle = CC.line; x.lineWidth = 2; x.beginPath(); x.moveTo(60, H - 86); x.lineTo(W - 60, H - 86); x.stroke(); x.fillStyle = CC.mut; x.font = CF(500, 22); x.textAlign = 'center'; x.fillText(`${school}  ·  Generated ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`, W / 2, H - 42); x.textAlign = 'left'; }
+
+/* ---------- single quiz result card (1080x1350) ---------- */
+async function drawResultCard(d) {
+  const cv = await newCard(1080, 1350), { x, W } = cv, p = d.total ? Math.round(d.score / d.total * 100) : 0, ok = p >= d.pass, col = ok ? CC.mint : CC.coral;
+  cardHeader(cv, d.school, 'RESULT CARD');
+  avatarDot(x, 112, 262, 52, d.name); x.fillStyle = CC.tx; x.font = CF(700, 50); x.fillText(fitText(x, d.name, 800), 190, 262); x.fillStyle = CC.mut; x.font = CF(500, 28); x.fillText(`${d.grade}  ·  Roll ${d.roll}`, 190, 308);
+  rrect(x, 60, 360, 960, 150, 30); x.fillStyle = CC.card; x.fill(); x.strokeStyle = CC.line; x.lineWidth = 2; x.stroke();
+  pill(x, d.subject, 60 + 40 + x.measureText(d.subject).width / 2 + 20, 405, Math.max(150, x.measureText(d.subject).width + 60), 42, CC.sky);
+  x.fillStyle = CC.tx; x.font = CF(600, 38); x.fillText(fitText(x, d.title, 880), 100, 470); x.fillStyle = CC.mut; x.font = CF(500, 24); x.textAlign = 'right'; x.fillText(d.date, 990, 410); x.textAlign = 'left';
+  const cx = 540, cy = 770, R = 200; x.lineWidth = 40; x.lineCap = 'round'; x.strokeStyle = 'rgba(255,255,255,.1)'; x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2); x.stroke();
+  const rg = x.createLinearGradient(cx - R, cy - R, cx + R, cy + R); rg.addColorStop(0, ok ? CC.sky : '#f43f5e'); rg.addColorStop(1, col); x.strokeStyle = rg; x.shadowColor = col; x.shadowBlur = 30; x.beginPath(); x.arc(cx, cy, R, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(.01, p / 100)); x.stroke(); x.shadowBlur = 0;
+  x.textAlign = 'center'; x.fillStyle = CC.tx; x.font = CF(700, 130); x.fillText(p + '%', cx, cy + 30); x.fillStyle = CC.mut; x.font = CF(600, 36); x.fillText(`${d.score} / ${d.total} marks`, cx, cy + 90);
+  const st = starsOf(p, d.pass); for (let i = 0; i < 3; i++) starShape(x, cx + (i - 1) * 96, 1040, 40, i < st);
+  pill(x, ok ? 'PASSED' : 'KEEP PRACTISING', cx, 1130, ok ? 300 : 440, 72, col, true);
+  if (d.rank) { x.fillStyle = CC.tx; x.font = CF(600, 34); x.fillText(`Class rank  #${d.rank}  of ${d.outOf}`, cx, 1215); }
+  if (d.remark) { x.fillStyle = CC.mut; x.font = CF(500, 26); wrapText(x, '“' + d.remark + '”', cx, d.rank ? 1255 : 1215, 860, 34, 2); }
+  x.textAlign = 'left'; cardFooter(cv, d.school); return cv.c;
+}
+
+/* ---------- parent report card (1080x1800) ---------- */
+async function drawReportCard(d) {
+  const cv = await newCard(1080, 1800), { x, W } = cv; cardHeader(cv, d.school, 'STUDENT PROGRESS REPORT');
+  avatarDot(x, 112, 262, 52, d.name); x.fillStyle = CC.tx; x.font = CF(700, 50); x.fillText(fitText(x, d.name, 800), 190, 262); x.fillStyle = CC.mut; x.font = CF(500, 28); x.fillText(`${d.grade}  ·  Roll ${d.roll}`, 190, 308);
+  const tiles = [['AVERAGE', d.avg + '%', d.avg >= d.pass ? CC.mint : CC.coral], ['ATTENDANCE', d.att == null ? '–' : d.att + '%', d.att == null || d.att >= 75 ? CC.sky : CC.coral], ['STARS', String(d.stars), CC.sun]];
+  tiles.forEach(([l, v, c], i) => { const tx = 60 + i * 330; rrect(x, tx, 370, 300, 150, 28); x.fillStyle = CC.card; x.fill(); x.strokeStyle = CC.line; x.lineWidth = 2; x.stroke(); x.fillStyle = CC.mut; x.font = CF(600, 20); try { x.letterSpacing = '3px'; } catch { } x.fillText(l, tx + 30, 415); try { x.letterSpacing = '0px'; } catch { } x.fillStyle = c; x.font = CF(700, 64); x.fillText(v, tx + 30, 488); });
+  rrect(x, 60, 560, 960, 470, 30); x.fillStyle = CC.card; x.fill(); x.strokeStyle = CC.line; x.stroke(); x.fillStyle = CC.tx; x.font = CF(600, 30); x.fillText('Quiz performance', 100, 618);
+  const rows = d.rows.slice(-8), n = rows.length, cl = 100, cr = 980, base = 960, top = 670, bw = n ? Math.min(90, (cr - cl) / n * .6) : 0, gap = n ? (cr - cl) / n : 0;
+  x.strokeStyle = 'rgba(255,255,255,.1)'; x.lineWidth = 1.5; for (const g of [0, 50, 100]) { const yy = base - g / 100 * (base - top); x.beginPath(); x.moveTo(cl, yy); x.lineTo(cr, yy); x.stroke(); }
+  const py = base - d.pass / 100 * (base - top); x.setLineDash([10, 10]); x.strokeStyle = CC.coral; x.lineWidth = 2; x.beginPath(); x.moveTo(cl, py); x.lineTo(cr, py); x.stroke(); x.setLineDash([]);
+  rows.forEach((r, i) => { const bx = cl + gap * i + (gap - bw) / 2, h = Math.max(6, r.p / 100 * (base - top)), c = r.p >= d.pass ? CC.mint : CC.coral; const g = x.createLinearGradient(0, base - h, 0, base); g.addColorStop(0, c); g.addColorStop(1, c + '55'); rrect(x, bx, base - h, bw, h, 14); x.fillStyle = g; x.fill(); x.textAlign = 'center'; x.fillStyle = CC.tx; x.font = CF(700, 24); x.fillText(r.p + '%', bx + bw / 2, base - h - 12); x.fillStyle = CC.mut; x.font = CF(600, 20); x.fillText(fitText(x, r.subject, gap - 8), bx + bw / 2, base + 32); x.textAlign = 'left'; });
+  if (!n) { x.fillStyle = CC.mut; x.font = CF(500, 28); x.textAlign = 'center'; x.fillText('No quiz results yet', 540, 820); x.textAlign = 'left'; }
+  x.fillStyle = CC.tx; x.font = CF(600, 30); x.fillText('Recent quizzes', 60, 1100);
+  d.rows.slice(-5).reverse().forEach((r, i) => { const yy = 1130 + i * 78; rrect(x, 60, yy, 960, 66, 18); x.fillStyle = CC.card; x.fill(); x.fillStyle = CC.tx; x.font = CF(600, 25); x.fillText(fitText(x, r.title, 520), 84, yy + 42); x.fillStyle = CC.mut; x.font = CF(500, 22); x.textAlign = 'right'; x.fillText(`${r.score}/${r.total}`, 800, yy + 42); x.textAlign = 'left'; rrect(x, 830, yy + 24, 150, 16, 8); x.fillStyle = 'rgba(255,255,255,.1)'; x.fill(); rrect(x, 830, yy + 24, Math.max(8, 150 * r.p / 100), 16, 8); x.fillStyle = r.p >= d.pass ? CC.mint : CC.coral; x.fill(); });
+  rrect(x, 60, 1540, 960, 150, 26); x.fillStyle = CC.card; x.fill(); x.strokeStyle = CC.line; x.stroke(); x.fillStyle = CC.mut; x.font = CF(600, 20); try { x.letterSpacing = '3px'; } catch { } x.fillText("TEACHER'S REMARKS", 90, 1582); try { x.letterSpacing = '0px'; } catch { }
+  x.fillStyle = CC.tx; x.font = CF(500, 26); wrapText(x, d.remark || 'Keep up the good work!', 90, 1626, 900, 34, 2);
+  cardFooter(cv, d.school); return cv.c;
+}
+
+/* ---------- combined merit list (1080 x dynamic) ---------- */
+async function drawMeritCard(d) {
+  const rows = d.rows, n = rows.length, podium = rows.slice(0, 3), H = 800 + n * 82 + 130, cv = await newCard(1080, Math.max(H, 1000)), { x, W } = cv;
+  cardHeader(cv, d.school, 'MERIT LIST');
+  x.fillStyle = CC.tx; x.font = CF(700, 52); x.fillText(fitText(x, d.title, 960), 60, 236); x.fillStyle = CC.mut; x.font = CF(500, 26); x.fillText(`${d.date}  ·  ${n} students  ·  Class average ${d.avg}%  ·  Pass rate ${d.passRate}%`, 60, 282);
+  const slots = [[1, 540, 240, CC.sun], [0, 255, 180, '#cbd5e1'], [2, 825, 140, '#d9894a']], by = 730;
+  slots.forEach(([i, cx, h, c]) => { const r = podium[i]; if (!r) return; const g = x.createLinearGradient(0, by - h, 0, by); g.addColorStop(0, c); g.addColorStop(1, c + '22'); rrect(x, cx - 125, by - h, 250, h, 24); x.fillStyle = g; x.fill(); x.fillStyle = '#10183a'; x.font = CF(700, 80); x.textAlign = 'center'; x.fillText(String(i + 1), cx, by - h / 2 + 28);
+    avatarDot(x, cx, by - h - 70, 46, r.name); x.textAlign = 'center'; x.fillStyle = CC.tx; x.font = CF(700, 28); x.fillText(fitText(x, r.name, 240), cx, by - h - 124); x.fillStyle = c; x.font = CF(700, 28); x.fillText(r.p + '%', cx, by + 40); x.textAlign = 'left'; });
+  const ty = 840; x.fillStyle = CC.mut; x.font = CF(600, 20); try { x.letterSpacing = '3px'; } catch { } x.fillText('RANK', 84, ty); x.fillText('STUDENT', 190, ty); x.textAlign = 'right'; x.fillText('SCORE', 760, ty); x.textAlign = 'left'; x.fillText('PERCENT', 800, ty); try { x.letterSpacing = '0px'; } catch { }
+  rows.forEach((r, i) => { const yy = ty + 20 + i * 82, ok = r.p >= d.pass; rrect(x, 60, yy, 960, 70, 20); x.fillStyle = i % 2 ? 'rgba(255,255,255,.035)' : CC.card; x.fill();
+    x.fillStyle = r.rank <= 3 ? [CC.sun, '#cbd5e1', '#d9894a'][r.rank - 1] : CC.mut; x.font = CF(700, 30); x.textAlign = 'center'; x.fillText(String(r.rank), 105, yy + 46); x.textAlign = 'left';
+    x.fillStyle = CC.tx; x.font = CF(600, 27); x.fillText(fitText(x, r.name, 430), 190, yy + 36); x.fillStyle = CC.mut; x.font = CF(500, 18); x.fillText(`${r.grade || ''}  ·  Roll ${r.roll}`, 190, yy + 60);
+    x.fillStyle = CC.tx; x.font = CF(600, 26); x.textAlign = 'right'; x.fillText(`${r.score}/${r.total}`, 760, yy + 45); x.textAlign = 'left';
+    rrect(x, 800, yy + 28, 140, 14, 7); x.fillStyle = 'rgba(255,255,255,.1)'; x.fill(); rrect(x, 800, yy + 28, Math.max(7, 140 * r.p / 100), 14, 7); x.fillStyle = ok ? CC.mint : CC.coral; x.fill(); x.fillStyle = ok ? CC.mint : CC.coral; x.font = CF(700, 20); x.fillText(r.p + '%', 950, yy + 45); });
+  cardFooter(cv, d.school); return cv.c;
+}
+
+/* ---------- preview + share / download ---------- */
+async function showCard(canvas, filename, caption) {
+  const blob = await new Promise(r => canvas.toBlob(r, 'image/png')), url = URL.createObjectURL(blob);
+  S.cardFile = { file: new File([blob], filename, { type: 'image/png' }), url, name: filename, caption };
+  openModal(`<div class="sheet wide"><div class="row"><h2 class="sp">Preview</h2><button class="ibtn" data-act="closeModal">${xIcon(18)}</button></div>
+  <div style="margin:.8rem 0;border-radius:16px;overflow:hidden;border:1px solid var(--line);max-height:62vh;overflow-y:auto"><img src="${url}" alt="card" style="width:100%;display:block"></div>
+  <div class="row wrap"><button class="btn mint sp" data-act="shareCard">${ico('chat', 16)} Share</button><button class="btn ghost sp" data-act="dlCard">${ico('down', 16)} Download PNG</button></div>
+  <p class="xs mut" style="margin-top:.6rem">Share opens WhatsApp and other apps on your phone. On a computer the image is downloaded so you can attach it.</p></div>`);
+}
+ACT.dlCard = () => { const f = S.cardFile; if (!f) return; const a = document.createElement('a'); a.href = f.url; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); };
+ACT.shareCard = async () => {
+  const f = S.cardFile; if (!f) return;
+  try { if (navigator.canShare && navigator.canShare({ files: [f.file] })) { await navigator.share({ files: [f.file], title: f.name, text: f.caption || '' }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  ACT.dlCard(); toast('Image saved. Attach it in WhatsApp.');
+};
+</script></body></html>
