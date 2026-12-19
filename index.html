@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <title>Students Assessment Portal</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@500;600;700&family=Noto+Naskh+Arabic:wght@400;600&display=swap" rel="stylesheet">
 <style>
 /* ============ THEMES ============ */
 :root,[data-theme=midnight]{--bg:#070d21;--surface:#0e1a3d;--card:rgba(255,255,255,.045);--card2:rgba(255,255,255,.085);--line:rgba(140,175,255,.16);--tx:#e9efff;--mut:#8c9fcc;--inp:rgba(4,9,26,.55);--p1:#5b8cff;--p2:#2b64f5;--pon:#fff;--pglow:rgba(70,120,255,.5);--mint:#34d399;--coral:#fb7185;--sun:#fbbf24;--sky:#38bdf8;--vio:#a78bfa;--g1:rgba(60,110,255,.30);--g2:rgba(34,211,238,.14);--g3:rgba(167,139,250,.16);--r:20px;color-scheme:dark}
@@ -21,7 +21,7 @@
 
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}
-body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;font-size:15.5px;line-height:1.5;overflow-x:hidden;transition:background .3s,color .3s}
+body{font-family:'Plus Jakarta Sans','Noto Naskh Arabic',system-ui,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;font-size:15.5px;line-height:1.5;overflow-x:hidden;transition:background .3s,color .3s}
 body::before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(640px 420px at 6% -8%,var(--g1),transparent 70%),radial-gradient(720px 520px at 104% 6%,var(--g3),transparent 70%),radial-gradient(640px 520px at 45% 115%,var(--g2),transparent 70%)}
 body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:46px 46px;opacity:.38;-webkit-mask-image:radial-gradient(ellipse 80% 55% at 50% 0%,#000,transparent);mask-image:radial-gradient(ellipse 80% 55% at 50% 0%,#000,transparent)}
 h1,h2,h3,h4,.fd{font-family:'Sora','Plus Jakarta Sans',sans-serif;font-weight:600;letter-spacing:-.01em}
@@ -167,6 +167,9 @@ details summary{cursor:pointer;font-weight:700;color:var(--sky);padding:.3rem 0}
 .pcol{display:flex;flex-direction:column;align-items:center;gap:.2rem;flex:0 1 130px}
 .pbar{width:100%;border-radius:14px 14px 0 0;display:grid;place-items:center;font-family:'Sora',sans-serif;font-size:1.6rem;font-weight:700;color:#10183a}
 textarea.wa{min-height:150px;font-size:1rem;line-height:1.6}
+
+[dir=auto],.qtext{line-height:1.9}bdi[dir=ltr]{unicode-bidi:isolate;font-variant-numeric:lining-nums}.qtext{font-size:1.12rem}
+.mdl{display:grid;place-items:center;line-height:0}.pnames{display:flex;flex-direction:column;align-items:center;gap:.05rem;max-width:130px}
 </style>
 </head>
 <body>
@@ -211,6 +214,21 @@ const PALETTE = ['#ffd166', '#ff8a8a', '#6af5c8', '#4cc9f0', '#b794ff', '#ffa94d
 const colorOf = s => PALETTE[hash(s) % PALETTE.length];
 const initials = n => String(n || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
 const avatar = (name, size = 44) => `<div class="av" style="width:${size}px;height:${size}px;background:${colorOf(name)};font-size:${size * .4}px">${esc(initials(name))}</div>`;
+
+/* ---- math / RTL text: x^2 -> x², sqrt -> √, keeps formulas left-to-right inside Sindhi text ---- */
+const SUP = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '+': '⁺', '-': '⁻', n: 'ⁿ', x: 'ˣ' }, SUB = '₀₁₂₃₄₅₆₇₈₉';
+const MTOK = '[A-Za-z0-9.,²³¹⁰⁴-⁹ⁿˣ⁺⁻₀-₉√∛π±×÷=<>≤≥≠≈∞°%∠△θ∴∵∈∪∩⊂∑∫+\\-\\/*()\\[\\]{}^:]+', MATHRUN = new RegExp(MTOK + '(?:[ \\t]+' + MTOK + ')*', 'g'), MTRIG = /[0-9²³√π±×÷=<>≤≥≠≈∞°∠△θ+\/^]/;
+function mf(raw) {
+  let s = String(raw ?? '')
+    .replace(/\^\(?(-?\d+|n|x)\)?/g, (m, p) => p.split('').map(ch => SUP[ch] || ch).join(''))
+    .replace(/(?<=[A-Za-z\)])_(\d+)/g, (m, d) => d.split('').map(ch => SUB[+ch]).join(''))
+    .replace(/\bsqrt\s*\(?\s*([\w.]+)\s*\)?/gi, '√$1').replace(/\bcbrt\s*\(?\s*([\w.]+)\s*\)?/gi, '∛$1')
+    .replace(/<=/g, '≤').replace(/>=/g, '≥').replace(/!=/g, '≠').replace(/\+-/g, '±').replace(/\bdeg\b/gi, '°').replace(/(?<=\d)\s*[xX*]\s*(?=\d)/g, ' × ');
+  let out = '', last = 0, m; MATHRUN.lastIndex = 0;
+  while ((m = MATHRUN.exec(s))) { if (!MTRIG.test(m[0])) continue; const t = m[0].replace(/[.,:]+$/, ''); out += esc(s.slice(last, m.index)) + `<bdi dir="ltr">${esc(t)}</bdi>`; last = m.index + t.length; }
+  return out + esc(s.slice(last));
+}
+const medalSvg = (rank, size = 44) => { const C = [['#ffe08a', '#f0a500', '#7a4b00'], ['#f1f5f9', '#94a3b8', '#334155'], ['#f6c79a', '#c2713a', '#5a2d0c']][Math.min(rank, 3) - 1]; return `<svg width="${size}" height="${size * 1.25}" viewBox="0 0 48 60" aria-label="Rank ${rank}"><path d="M13 0h8l5 17h-8zM35 0h-8l-5 17h8z" fill="${rank === 1 ? '#ef4444' : rank === 2 ? '#3b82f6' : '#22a06b'}"/><circle cx="24" cy="38" r="20" fill="${C[1]}"/><circle cx="24" cy="38" r="20" fill="url(#mg${rank})"/><circle cx="24" cy="38" r="15" fill="none" stroke="${C[2]}" stroke-opacity=".35" stroke-width="2"/><defs><radialGradient id="mg${rank}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${C[0]}"/><stop offset="1" stop-color="${C[1]}"/></radialGradient></defs><text x="24" y="46" text-anchor="middle" font-family="Sora,sans-serif" font-weight="800" font-size="22" fill="${C[2]}">${rank}</text></svg>`; };
 function shuffleSeed(arr, seed) { const a = arr.slice(); let s = hash(seed) || 1; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1));[a[i], a[j]] = [a[j], a[i]]; } return a; }
 const randCode = () => { let c; do { c = String(Math.floor(1000 + Math.random() * 9000)); } while (/^(\d)\1{3}$|1234|4321/.test(c)); return c; };
 
@@ -332,7 +350,7 @@ async function makeFirebase() {
     async get(c, id) { const s = await F.getDoc(F.doc(db, c, id)); return s.exists() ? { id, ...s.data() } : null; },
     set: (c, id, data, merge) => F.setDoc(F.doc(db, c, id), data, { merge: !!merge }),
     del: (c, id) => F.deleteDoc(F.doc(db, c, id)),
-    async createUser(email, pw) { const a = sec(); await Au.createUserWithEmailAndPassword(a, email, pw); await Au.signOut(a); },
+    async createUser(email, pw) { const a = sec(); try { await Au.createUserWithEmailAndPassword(a, email, pw); } catch (e) { if (e.code !== 'auth/email-already-in-use') throw e; try { await Au.signInWithEmailAndPassword(a, email, pw); } catch { throw e; } } await Au.signOut(a); },
     async changePw(email, oldPw, newPw) { const a = sec(); const cr = await Au.signInWithEmailAndPassword(a, email, oldPw); await Au.updatePassword(cr.user, newPw); await Au.signOut(a); },
     reset() { }
   };
@@ -462,8 +480,8 @@ function viewAttempt() {
     <div class="timer"><svg width="60" height="60"><circle cx="30" cy="30" r="25" fill="none" stroke="var(--card2)" stroke-width="5"/><circle id="tring" cx="30" cy="30" r="25" fill="none" stroke="var(--mint)" stroke-width="5" stroke-linecap="round" stroke-dasharray="157" stroke-dashoffset="0"/></svg><b id="tm">--:--</b></div></div>
   <div class="bar" style="margin:.8rem 0"><i style="width:${(a.i + 1) / n * 100}%"></i></div>
   <div class="chips" style="margin-bottom:.8rem">${a.order.map((oi, k) => `<button class="qn ${isAns(a, oi) ? 'ans' : ''} ${k === a.i ? 'cur' : ''}" data-act="goq" data-i="${k}">${k + 1}</button>`).join('')}</div>
-  <div class="card ${a.anim ? 'pop' : ''}"><div class="xs mut b" style="margin-bottom:.4rem">${qq.m} ${t('marks')}</div><div class="qtext" dir="auto">${esc(qq.q)}</div>
-    ${isWritten(qq) ? `<div style="margin-top:1rem">${writtenBox(a, idx)}</div>` : `<div class="col" style="margin-top:1.1rem;gap:.6rem">${qq.o.map((o, j) => `<button class="opt ${a.answers[idx] === j ? 'sel' : ''}" data-act="pick" data-j="${j}"><span class="k">${'ABCD'[j]}</span><span dir="auto" class="sp">${esc(o)}</span></button>`).join('')}</div>`}</div>
+  <div class="card ${a.anim ? 'pop' : ''}"><div class="xs mut b" style="margin-bottom:.4rem">${qq.m} ${t('marks')}</div><div class="qtext" dir="auto">${mf(qq.q)}</div>
+    ${isWritten(qq) ? `<div style="margin-top:1rem">${writtenBox(a, idx)}</div>` : `<div class="col" style="margin-top:1.1rem;gap:.6rem">${qq.o.map((o, j) => `<button class="opt ${a.answers[idx] === j ? 'sel' : ''}" data-act="pick" data-j="${j}"><span class="k">${'ABCD'[j]}</span><span dir="auto" class="sp">${mf(o)}</span></button>`).join('')}</div>`}</div>
   <div class="sp"></div>
   <div class="row" style="margin-top:1.2rem"><button class="btn ghost" data-act="prevq" ${a.i === 0 ? 'disabled' : ''}>${ico('arrowL', 18)} ${t('prev')}</button><span class="sp"></span>
     ${last ? `<button class="btn mint" data-act="askSubmit">${ico('check', 18)} ${t('submit')}</button>` : `<button class="btn" data-act="nextq">${t('next')} ${ico('arrowL', 18).replace('<svg class="i"', '<svg class="i" style="transform:scaleX(-1)"')}</button>`}</div></div>`;
@@ -481,11 +499,11 @@ function reviewSheet(r) {
   const qs = r.qs || [], W = r.wScores || {}, FB = r.fb || {};
   return `<div class="sheet wide"><div class="row"><h2 class="sp" dir="auto">${esc(r.title)}</h2><button class="ibtn" data-act="closeModal">${xIcon(18)}</button></div>
   <div class="col" style="margin-top:.8rem">${qs.map((qq, i) => { const mine = r.answers[i], key = r.key[i];
-    if (isWritten(qq)) return `<div class="card"><div class="xs mut b">Q${i + 1} · Written · ${W[i] ?? '–'}/${qq.m} ${t('marks')}</div><div class="b" dir="auto" style="margin:.2rem 0 .6rem">${esc(qq.q)}</div>
+    if (isWritten(qq)) return `<div class="card"><div class="xs mut b">Q${i + 1} · Written · ${W[i] ?? '–'}/${qq.m} ${t('marks')}</div><div class="b" dir="auto" style="margin:.2rem 0 .6rem">${mf(qq.q)}</div>
       <div class="xs mut b">${t('yourAns')}</div><div dir="auto" style="white-space:pre-wrap;margin-bottom:.5rem">${esc(mine) || '<span class="mut">Photo / no text</span>'}</div>
       ${key ? `<div class="xs mut b">Model answer</div><div dir="auto" class="sm" style="white-space:pre-wrap;color:var(--mint)">${esc(key)}</div>` : ''}${FB[i] ? `<div class="pill" style="margin-top:.6rem">Teacher: ${esc(FB[i])}</div>` : ''}</div>`;
-    return `<div class="card"><div class="xs mut b">Q${i + 1} · ${qq.m} ${t('marks')}</div><div class="b" dir="auto" style="margin:.2rem 0 .6rem">${esc(qq.q)}</div>
-    <div class="col" style="gap:.4rem">${qq.o.map((o, j) => `<div class="opt ${j === key ? 'ok' : j === mine ? 'no' : ''}" style="cursor:default;padding:.55rem .8rem"><span class="k">${'ABCD'[j]}</span><span dir="auto" class="sp">${esc(o)}</span>${j === key ? ico('check', 18) : j === mine ? '✕' : ''}</div>`).join('')}</div></div>`; }).join('')}</div></div>`;
+    return `<div class="card"><div class="xs mut b">Q${i + 1} · ${qq.m} ${t('marks')}</div><div class="b" dir="auto" style="margin:.2rem 0 .6rem">${mf(qq.q)}</div>
+    <div class="col" style="gap:.4rem">${qq.o.map((o, j) => `<div class="opt ${j === key ? 'ok' : j === mine ? 'no' : ''}" style="cursor:default;padding:.55rem .8rem"><span class="k">${'ABCD'[j]}</span><span dir="auto" class="sp">${mf(o)}</span>${j === key ? ico('check', 18) : j === mine ? '✕' : ''}</div>`).join('')}</div></div>`; }).join('')}</div></div>`;
 }
 /* ===================== TEACHER: SHELL ===================== */
 const gradesList = () => ((S.settings && S.settings.grades) || 'Grade 6,Grade 7,Grade 8,Grade 9,Grade 10').split(',').map(s => s.trim()).filter(Boolean);
@@ -527,8 +545,6 @@ function tHome() {
     <div class="bar" style="margin:.7rem 0"><i style="width:${stu.length ? done / stu.length * 100 : 0}%"></i></div>
     <div class="row wrap" style="gap:.4rem">${stu.map(s => `<div class="seat ${rm.has(q.id + '_' + s.id) ? 'done' : ''}" title="${esc(s.name)}">${s.roll}</div>`).join('')}</div></div>`; }).join('')
     : empty('radar', 'No live quiz right now. Create a quiz or take a draft live.', `<button class="btn" data-act="newQuiz">${ico('plus', 16)} New quiz</button>`)}
-  <div class="sec"><h2>Quick actions</h2></div>
-  <div class="grid g4"><button class="btn" data-act="newQuiz">${ico('plus', 17)} New quiz</button><button class="btn mint" data-act="nav" data-v="att">${ico('cal', 17)} Attendance</button><button class="btn vio" data-act="nav" data-v="notices">${ico('bell', 17)} Post notice</button><button class="btn ghost" data-act="nav" data-v="students">${ico('users', 17)} Students</button></div>
   <div class="sec"><h2>Recent submissions</h2></div>
   ${recent.length ? `<div class="col" style="gap:.5rem">${recent.map(r => `<div class="card row" style="padding:.65rem 1rem">${avatar(r.name, 36)}<div class="sp" style="min-width:0"><div class="b sm">${esc(r.name)} <span class="xs mut">· ${esc(r.grade || '')}</span></div><div class="xs mut" dir="auto">${esc(r.title)}</div></div>${STATE_PILL[rstate(r)]}</div>`).join('')}</div>` : empty('file', 'No submissions yet.')}`;
 }
@@ -571,19 +587,22 @@ C) 5</pre>
 
 /* ===================== TEACHER: RESULTS ===================== */
 function resultData() {
-  const sel = S.resQuiz, enrich = r => { const g = gradeOf(r); return { ...r, score: g ? g.score : null, total: g ? g.total : r.total, p: g && g.total ? Math.round(g.score / g.total * 100) : 0, state: rstate(r), graded: !!(g && g.graded) }; };
+  const sel = S.resQuiz, enrich = r => { const g = gradeOf(r); return { ...r, score: g ? g.score : null, total: g ? g.total : r.total, p: g && g.total ? Math.round(g.score / g.total * 1000) / 10 : 0, state: rstate(r), graded: !!(g && g.graded) }; };
   if (sel === 'all') {
     const by = {}; S.results.map(enrich).filter(r => r.graded).forEach(r => { const b = (by[r.sid] = by[r.sid] || { name: r.name, roll: r.roll, grade: r.grade, score: 0, total: 0, n: 0, sw: 0, cp: 0 }); b.score += r.score; b.total += r.total; b.n++; b.sw += r.sw || 0; b.cp += r.cp || 0; });
-    return { title: 'Overall (all quizzes)', rows: Object.entries(by).map(([sid, b]) => ({ id: sid, ...b, p: b.total ? Math.round(b.score / b.total * 100) : 0, state: 'overall', graded: true })).sort((a, b) => b.p - a.p) };
+    return { title: 'Overall (all quizzes)', rows: Object.entries(by).map(([sid, b]) => ({ id: sid, ...b, p: b.total ? Math.round(b.score / b.total * 1000) / 10 : 0, state: 'overall', graded: true })).sort((a, b) => b.p - a.p || a.roll - b.roll) };
   }
   const q = quizById(sel); if (!q) return { title: '', rows: [] };
-  return { title: q.title, q, rows: S.results.filter(r => r.quizId === sel).map(enrich).sort((a, b) => b.graded - a.graded || b.p - a.p) };
+  return { title: q.title, q, rows: S.results.filter(r => r.quizId === sel).map(enrich).sort((a, b) => b.graded - a.graded || b.p - a.p || a.roll - b.roll) };
 }
-function rankRows(rows) { let last = null, rk = 0; return rows.map((r, i) => { if (r.p !== last) { rk = i + 1; last = r.p; } return { ...r, rank: rk }; }); }
+function rankRows(rows) { let last = null, rk = 0; return rows.map(r => { if (r.graded && r.p !== last) { rk++; last = r.p; } return { ...r, rank: r.graded ? rk : 0 }; }); }
+const pFmt = p => Number.isInteger(p) ? p : p.toFixed(1);
 function podiumHTML(rows) {
-  const top = rows.filter(r => r.graded).slice(0, 3); if (top.length < 2) return '';
-  const order = [1, 0, 2].filter(i => top[i]), hs = { 0: 120, 1: 90, 2: 70 }, cs = { 0: 'var(--sun)', 1: '#cbd5e1', 2: '#d9894a' };
-  return `<div class="card" style="margin-top:.8rem;padding-bottom:0"><div class="podium">${order.map(i => { const r = top[i]; return `<div class="pcol">${avatar(r.name, 46)}<div class="b sm" style="max-width:120px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.name.split(' ')[0])}</div><div class="xs mut">${r.p}%</div><div class="pbar" style="height:${hs[i]}px;background:linear-gradient(180deg,${cs[i]},transparent)"><b>${i + 1}</b></div></div>`; }).join('')}</div></div>`;
+  const gr = {}; rows.filter(r => r.graded && r.rank <= 3).forEach(r => (gr[r.rank] = gr[r.rank] || []).push(r));
+  if (rows.filter(r => r.graded).length < 2 || !gr[1]) return '';
+  const hs = { 1: 120, 2: 90, 3: 70 }, cs = { 1: 'var(--sun)', 2: '#cbd5e1', 3: '#d9894a' }, order = [2, 1, 3].filter(k => gr[k]);
+  return `<div class="card" style="margin-top:.8rem;padding-bottom:0"><div class="podium">${order.map(k => { const g = gr[k], nm = g.slice(0, 3);
+    return `<div class="pcol"><div class="mdl">${medalSvg(k, 46)}</div><div class="pnames">${nm.map(r => `<div class="b sm" style="max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.name.split(' ')[0])}</div>`).join('')}${g.length > 3 ? `<div class="xs mut">+${g.length - 3} more</div>` : ''}</div><div class="xs mut">${pFmt(g[0].p)}%</div><div class="pbar" style="height:${hs[k]}px;background:linear-gradient(180deg,${cs[k]},transparent)"><b>${k}</b></div></div>`; }).join('')}</div></div>`;
 }
 const quizHasWritten = id => { const q = quizById(id); return !!(q && q.questions.some(x => x.type === 'written')); };
 function tResults() {
@@ -591,7 +610,7 @@ function tResults() {
   const { title, rows: raw } = resultData(), rows = rankRows(raw), pass = passPct();
   const gr = rows.filter(r => r.graded), one = S.resQuiz !== 'all';
   const avg = gr.length ? Math.round(gr.reduce((a, r) => a + r.p, 0) / gr.length) : 0, pr = gr.length ? Math.round(gr.filter(r => r.p >= pass).length / gr.length * 100) : 0;
-  const rel = one ? rows.filter(r => r.state === 'ready').length : 0, medal = i => ['🥇', '🥈', '🥉'][i] || '';
+  const rel = one ? rows.filter(r => r.state === 'ready').length : 0, medal = i => i < 3 && i >= 0 ? `<span class="mdl" style="display:inline-grid">${medalSvg(i + 1, 26)}</span>` : '';
   return `<div class="sec" style="margin-top:0"><h2>${t('results')}</h2></div>
   <div class="chips"><button class="chip ${S.resQuiz === 'all' ? 'on' : ''}" data-act="resSel" data-id="all">Overall</button>${S.quizzes.map(q => `<button class="chip ${S.resQuiz === q.id ? 'on' : ''}" data-act="resSel" data-id="${q.id}" dir="auto">${esc(q.title)}</button>`).join('')}</div>
   ${pendingCount() ? `<div class="card row" style="margin-top:.8rem;border-color:var(--sun)">${ico('clock', 18)}<span class="sp b sm">${pendingCount()} submission(s) need marking or grading</span><button class="btn sm" data-act="markNow">Mark now</button></div>` : ''}
@@ -610,8 +629,8 @@ function gradeSheet(r) {
   const g = S.grades[r.id] || { wScores: {}, fb: {} }, key = S.keys[r.quizId] || [], imgs = S.gradeImgs || {};
   return `<div class="sheet wide"><div class="row">${avatar(r.name, 40)}<div class="sp"><h3>${esc(r.name)}</h3><div class="xs mut" dir="auto">${esc(q.title)} · MCQ score ${g.mcq ?? 0}</div></div><button class="ibtn" data-act="closeModal">${xIcon(18)}</button></div>
   <div class="col" style="margin-top:.8rem" id="gradeForm" data-rid="${r.id}">${q.questions.map((qq, i) => { if (!isWritten(qq)) return ''; const pics = imgs[i] || [];
-    return `<div class="card col" style="gap:.5rem"><div class="xs mut b">Q${i + 1} · Written · max ${qq.m}</div><div class="b" dir="auto">${esc(qq.q)}</div>
-    ${key[i] ? `<div class="xs mut b">Model answer</div><div class="sm" dir="auto" style="color:var(--mint);white-space:pre-wrap">${esc(key[i])}</div>` : ''}
+    return `<div class="card col" style="gap:.5rem"><div class="xs mut b">Q${i + 1} · Written · max ${qq.m}</div><div class="b" dir="auto">${mf(qq.q)}</div>
+    ${key[i] ? `<div class="xs mut b">Model answer</div><div class="sm" dir="auto" style="color:var(--mint);white-space:pre-wrap">${mf(key[i])}</div>` : ''}
     <div class="xs mut b">Student's answer</div><div dir="auto" style="white-space:pre-wrap">${esc(r.answers[i]) || '<span class="mut">(no typed answer)</span>'}</div>
     ${pics.length ? `<div class="col" style="gap:.5rem">${pics.map(u => `<a href="${u}" target="_blank" rel="noopener"><img src="${u}" alt="answer photo" style="width:100%;border-radius:12px;border:1px solid var(--line)"></a>`).join('')}</div>` : (S.gradeImgsLoaded ? '' : '<div class="xs mut">Loading photos…</div>')}
     <div class="grid g2"><label class="f">Marks (0 to ${qq.m})<input type="number" min="0" max="${qq.m}" step="0.5" data-gw="${i}" value="${g.wScores && g.wScores[i] != null ? g.wScores[i] : ''}"></label><label class="f">Feedback (optional)<input data-gf="${i}" dir="auto" value="${esc((g.fb && g.fb[i]) || '')}"></label></div></div>`; }).join('')}</div>
@@ -672,6 +691,10 @@ function settingsSheet() {
   <label class="f">Classes (comma separated)<input name="grades" value="${esc(gradesList().join(', '))}"></label>
   <label class="f">Subjects (comma separated)<input name="subjects" value="${esc(subjectsList().join(', '))}"></label><button class="btn mint">Save settings</button></form>
   <div class="b sm" style="margin:1rem 0 .5rem">Theme</div><div class="seg">${THEMES.map(x => `<button data-act="setTheme" data-v="${x.id}" class="${cur === x.id ? 'on' : ''}">${x.name}</button>`).join('')}</div>
+  <div class="b sm" style="margin:1.1rem 0 .3rem">Free up space (keeps the app fast)</div>
+  <div class="xs mut">Marks, XP and stars are only numbers and do not slow the app. Photos and old records use space. Download the results CSV first.</div>
+  <label class="f" style="margin-top:.5rem">Older than<select id="cleanAge"><option value="30">30 days</option><option value="60">60 days</option><option value="90" selected>90 days</option><option value="180">6 months</option><option value="0">Everything (all)</option></select></label>
+  <div class="col" style="gap:.4rem;margin-top:.5rem"><button class="btn sm ghost" data-act="cleanImages">Delete answer photos (safe: marks stay)</button><button class="btn sm ghost" data-act="cleanAtt">Delete old attendance</button><button class="btn sm coral" data-act="cleanResults">Delete old results (affects student XP and average)</button></div>
   ${DEMO ? `<button class="btn sm ghost" data-act="demoReset" style="margin-top:.8rem">Reset demo data</button>` : ''}</div>`;
 }
 
@@ -951,11 +974,12 @@ ACT.qtype = el => { S.draft.questions[+el.dataset.i].t = el.dataset.v; render();
 ACT.addQ = () => { S.draft.questions.push(blankQ()); render(); setTimeout(() => scrollTo(0, document.body.scrollHeight), 50); };
 ACT.rmQ = async el => { if (S.draft.questions.length < 2) return toast('A quiz needs at least 1 question', true); S.draft.questions.splice(+el.dataset.i, 1); render(); };
 function parseBulk(txt) {
+  if (txt.split(/\r?\n/).filter(x => x.trim()).length < 4) txt = txt.replace(/\s+(?=(?:[A-D]\)|Answer\s*:|Ans\s*:|\d{1,2}\.\s))/g, '\n');
   const out = []; let cur = null; const push = () => { if (cur && cur.q && cur.o.length >= 2) { while (cur.o.length < 4) cur.o.push(''); out.push(cur); } };
   for (let line of txt.split(/\r?\n/)) {
-    line = line.trim(); if (!line) continue;
+    line = line.replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF\u00A0]/g, ' ').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[）﹚]/g, ')').replace(/[：]/g, ':').replace(/\*\*|__|^[#>\-•]+\s*(?=\S)/g, '').trim(); if (!line) continue;
     const wm = line.match(/^(?:W|Written)\s*[:\-]\s*(.+)$/i); if (wm) { push(); out.push({ t: 'w', q: wm[1].trim(), o: ['', '', '', ''], a: 0, m: 2, ma: '' }); cur = null; continue; }
-    const am = line.match(/^(?:ans(?:wer)?)\s*[:\-]\s*\(?([A-Da-d1-4])/i); if (am && cur) { cur.a = 'abcd1234'.indexOf(am[1].toLowerCase()) % 4; continue; }
+    const am = line.match(/^(?:ans(?:wer)?|correct(?: answer)?|sahi)\s*[:\-]\s*\(?([A-Da-d1-4])/i); if (am && cur) { cur.a = 'abcd1234'.indexOf(am[1].toLowerCase()) % 4; continue; }
     const om = line.match(/^\(?([A-Da-d1-4])[\).:\-]\s*(.+)$/);
     if (om && cur && cur.o.length < 4) { let v = om[2].trim(), ok = /[*✓]$/.test(v); v = v.replace(/\s*[*✓]+$/, ''); cur.o.push(v); if (ok) cur.a = cur.o.length - 1; continue; }
     push(); cur = { t: 'm', ma: '', q: line.replace(/^(?:Q\.?\s*)?\d*\s*[\).:\-]\s*/i, '').trim() || line, o: [], a: 0, m: 1 };
@@ -1007,6 +1031,14 @@ ACT.cardMerit = async () => {
   await showCard(c, `Merit list - ${title}.png`.replace(/[^\w.\- ]/g, ''), `Merit list: ${title}`);
 };
 
+
+/* ---- teacher: free up space ---- */
+const cleanCut = () => { const d = +($('#cleanAge') || {}).value; return { days: d, ts: d ? Date.now() - d * 864e5 : Infinity, label: d ? `older than ${d} days` : 'ALL' }; };
+async function delMany(items, fn) { let n = 0; for (const it of items) { try { await fn(it); n++; } catch (e) { console.error(e); } } return n; }
+ACT.cleanImages = async () => { const { ts, label } = cleanCut(); const list = (await B.list('answerImages')).filter(r => (r.at || 0) < ts); if (!list.length) return toast('No photos to delete'); if (!await ask(`Delete ${list.length} answer photo set(s) (${label})? Marks and written answers stay.`)) return; const n = await delMany(list, r => B.del('answerImages', r.id)); S.gradeImgsLoaded = false; toast(`${n} photo set(s) deleted`); };
+ACT.cleanAtt = async () => { const { days, label } = cleanCut(), cut = new Date(Date.now() - days * 864e5).toISOString().slice(0, 10); const list = (await B.list('attendance')).filter(r => !days || (r.date || '') < cut); if (!list.length) return toast('No attendance to delete'); if (!await ask(`Delete ${list.length} attendance record(s) (${label})?`)) return; const n = await delMany(list, r => B.del('attendance', r.id)); toast(`${n} record(s) deleted`); };
+ACT.cleanResults = async () => { const { ts, label } = cleanCut(); const list = S.results.filter(r => (r.at || 0) < ts); if (!list.length) return toast('No results to delete'); if (!await ask(`Delete ${list.length} result(s) (${label}) with their grades and photos? Students will lose these from XP, stars and average. This cannot be undone.`)) return; const n = await delMany(list, async r => { await B.del('results', r.id); await B.del('grades', r.id); await B.del('answerImages', r.id); }); toast(`${n} result(s) deleted`); };
+
 /* ===================== TEACHER: STUDENTS ===================== */
 async function createStudents(list, grade) {
   if (S.students.length + list.length > MAX_STUDENTS) return toast(`Maximum ${MAX_STUDENTS} students allowed`, true);
@@ -1016,7 +1048,7 @@ async function createStudents(list, grade) {
     if (used.has(it.roll) || seen.has(it.roll)) { toast(`Roll ${it.roll} is already used or retired`, true); break; }
     if (it.pw.length < 4) { toast(`Password for ${it.name} must be at least 4 characters`, true); break; }
     try { await B.createUser(studentEmail(it.roll), codeToPw(it.pw)); await B.set('students', 'r' + it.roll, { name: it.name, roll: it.roll, grade, code: it.pw, email: studentEmail(it.roll), createdAt: Date.now() }); seen.add(it.roll); ok++; }
-    catch (e) { console.error(e); toast(e.code === 'auth/email-already-in-use' ? `Roll ${it.roll} was used before and cannot be reused` : 'Could not create account: ' + (e.code || e.message), true); break; }
+    catch (e) { console.error(e); toast(e.code === 'auth/email-already-in-use' ? `Roll ${it.roll} has a leftover login. Firebase Console > Authentication > Users: delete r${it.roll}@sap-students.app, then try again` : 'Could not create account: ' + (e.code || e.message), true); break; }
   }
   if (ok) toast(`${ok} student(s) added`); return ok;
 }
@@ -1106,6 +1138,14 @@ function cardHeader({ x, W }, school, label) {
   x.textAlign = 'left'; x.fillStyle = CC.tx; x.font = CF(700, 40); x.fillText(fitText(x, school, W - 260), 162, 92);
   x.fillStyle = CC.mut; x.font = CF(600, 22); try { x.letterSpacing = '5px'; } catch { } x.fillText(label, 164, 128); try { x.letterSpacing = '0px'; } catch { }
 }
+function drawMedal(x, cx, cy, r, rank) {
+  const P = [['#ffe08a', '#f0a500', '#7a4b00', '#ef4444'], ['#f8fafc', '#94a3b8', '#334155', '#3b82f6'], ['#f6c79a', '#c2713a', '#5a2d0c', '#22a06b']][Math.min(rank, 3) - 1];
+  x.save(); x.fillStyle = P[3]; x.beginPath(); x.moveTo(cx - r * .75, cy - r * 1.7); x.lineTo(cx - r * .15, cy - r * 1.7); x.lineTo(cx + r * .3, cy - r * .3); x.lineTo(cx - r * .3, cy - r * .3); x.fill();
+  x.beginPath(); x.moveTo(cx + r * .75, cy - r * 1.7); x.lineTo(cx + r * .15, cy - r * 1.7); x.lineTo(cx - r * .3, cy - r * .3); x.lineTo(cx + r * .3, cy - r * .3); x.fill();
+  const g = x.createRadialGradient(cx - r * .3, cy - r * .35, r * .1, cx, cy, r); g.addColorStop(0, P[0]); g.addColorStop(1, P[1]); x.fillStyle = g; x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 14; x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.fill(); x.shadowBlur = 0;
+  x.strokeStyle = P[2] + '66'; x.lineWidth = Math.max(2, r * .08); x.beginPath(); x.arc(cx, cy, r * .76, 0, Math.PI * 2); x.stroke();
+  x.fillStyle = P[2]; x.font = CF(800, r * 1.0); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(rank), cx, cy + r * .06); x.textBaseline = 'alphabetic'; x.restore();
+}
 function avatarDot(x, cx, cy, r, name) { x.fillStyle = colorOf(name); x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.fill(); x.fillStyle = '#10183a'; x.font = CF(700, r * .8); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(initials(name), cx, cy + 2); x.textBaseline = 'alphabetic'; x.textAlign = 'left'; }
 function pill(x, text, cx, cy, w, h, color, filled) { rrect(x, cx - w / 2, cy - h / 2, w, h, h / 2); x.fillStyle = filled ? color : color + '2e'; x.fill(); x.strokeStyle = color; x.lineWidth = 2; x.stroke(); x.fillStyle = filled ? '#04210f' : color; x.font = CF(700, h * .42); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, cx, cy + 2); x.textBaseline = 'alphabetic'; x.textAlign = 'left'; }
 function cardFooter({ x, W, H }, school) { x.strokeStyle = CC.line; x.lineWidth = 2; x.beginPath(); x.moveTo(60, H - 86); x.lineTo(W - 60, H - 86); x.stroke(); x.fillStyle = CC.mut; x.font = CF(500, 22); x.textAlign = 'center'; x.fillText(`${school}  ·  Generated ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`, W / 2, H - 42); x.textAlign = 'left'; }
@@ -1149,15 +1189,18 @@ async function drawReportCard(d) {
 
 /* ---------- combined merit list (1080 x dynamic) ---------- */
 async function drawMeritCard(d) {
-  const rows = d.rows, n = rows.length, podium = rows.slice(0, 3), H = 800 + n * 82 + 130, cv = await newCard(1080, Math.max(H, 1000)), { x, W } = cv;
+  const rows = d.rows, n = rows.length, podium = rows.slice(0, 3), H = 880 + n * 82 + 170, cv = await newCard(1080, Math.max(H, 1000)), { x, W } = cv;
   cardHeader(cv, d.school, 'MERIT LIST');
   x.fillStyle = CC.tx; x.font = CF(700, 52); x.fillText(fitText(x, d.title, 960), 60, 236); x.fillStyle = CC.mut; x.font = CF(500, 26); x.fillText(`${d.date}  ·  ${n} students  ·  Class average ${d.avg}%  ·  Pass rate ${d.passRate}%`, 60, 282);
-  const slots = [[1, 540, 240, CC.sun], [0, 255, 180, '#cbd5e1'], [2, 825, 140, '#d9894a']], by = 730;
-  slots.forEach(([i, cx, h, c]) => { const r = podium[i]; if (!r) return; const g = x.createLinearGradient(0, by - h, 0, by); g.addColorStop(0, c); g.addColorStop(1, c + '22'); rrect(x, cx - 125, by - h, 250, h, 24); x.fillStyle = g; x.fill(); x.fillStyle = '#10183a'; x.font = CF(700, 80); x.textAlign = 'center'; x.fillText(String(i + 1), cx, by - h / 2 + 28);
-    avatarDot(x, cx, by - h - 70, 46, r.name); x.textAlign = 'center'; x.fillStyle = CC.tx; x.font = CF(700, 28); x.fillText(fitText(x, r.name, 240), cx, by - h - 124); x.fillStyle = c; x.font = CF(700, 28); x.fillText(r.p + '%', cx, by + 40); x.textAlign = 'left'; });
-  const ty = 840; x.fillStyle = CC.mut; x.font = CF(600, 20); try { x.letterSpacing = '3px'; } catch { } x.fillText('RANK', 84, ty); x.fillText('STUDENT', 190, ty); x.textAlign = 'right'; x.fillText('SCORE', 760, ty); x.textAlign = 'left'; x.fillText('PERCENT', 800, ty); try { x.letterSpacing = '0px'; } catch { }
+  const gr = {}; rows.filter(r => r.rank <= 3).forEach(r => (gr[r.rank] = gr[r.rank] || []).push(r));
+  const slots = [[2, 255, 180, '#cbd5e1'], [1, 540, 240, CC.sun], [3, 825, 140, '#d9894a']], by = 760;
+  slots.forEach(([k, cx, h, c]) => { const g0 = gr[k]; if (!g0) return; const g = x.createLinearGradient(0, by - h, 0, by); g.addColorStop(0, c); g.addColorStop(1, c + '22'); rrect(x, cx - 125, by - h, 250, h, 24); x.fillStyle = g; x.fill(); x.fillStyle = '#10183a'; x.font = CF(700, 80); x.textAlign = 'center'; x.fillText(String(k), cx, by - h / 2 + 28);
+    drawMedal(x, cx, by - h - 70, 46, k); x.textAlign = 'center'; x.fillStyle = CC.tx; x.font = CF(700, 26);
+    g0.slice(0, 3).forEach((r, n) => x.fillText(fitText(x, r.name, 240), cx, by - h - 150 - (Math.min(g0.length, 3) - 1 - n) * 32)); if (g0.length > 3) { x.fillStyle = CC.mut; x.font = CF(600, 22); x.fillText(`+${g0.length - 3} more`, cx, by + 70); }
+    x.fillStyle = c; x.font = CF(700, 28); x.fillText(g0[0].p + '%', cx, by + 40); x.textAlign = 'left'; });
+  const ty = 880; x.fillStyle = CC.mut; x.font = CF(600, 20); try { x.letterSpacing = '3px'; } catch { } x.fillText('RANK', 84, ty); x.fillText('STUDENT', 190, ty); x.textAlign = 'right'; x.fillText('SCORE', 760, ty); x.textAlign = 'left'; x.fillText('PERCENT', 800, ty); try { x.letterSpacing = '0px'; } catch { }
   rows.forEach((r, i) => { const yy = ty + 20 + i * 82, ok = r.p >= d.pass; rrect(x, 60, yy, 960, 70, 20); x.fillStyle = i % 2 ? 'rgba(255,255,255,.035)' : CC.card; x.fill();
-    x.fillStyle = r.rank <= 3 ? [CC.sun, '#cbd5e1', '#d9894a'][r.rank - 1] : CC.mut; x.font = CF(700, 30); x.textAlign = 'center'; x.fillText(String(r.rank), 105, yy + 46); x.textAlign = 'left';
+    if (r.rank <= 3) drawMedal(x, 105, yy + 40, 20, r.rank); else { x.fillStyle = CC.mut; x.font = CF(700, 30); x.textAlign = 'center'; x.fillText(String(r.rank), 105, yy + 46); x.textAlign = 'left'; }
     x.fillStyle = CC.tx; x.font = CF(600, 27); x.fillText(fitText(x, r.name, 430), 190, yy + 36); x.fillStyle = CC.mut; x.font = CF(500, 18); x.fillText(`${r.grade || ''}  ·  Roll ${r.roll}`, 190, yy + 60);
     x.fillStyle = CC.tx; x.font = CF(600, 26); x.textAlign = 'right'; x.fillText(`${r.score}/${r.total}`, 760, yy + 45); x.textAlign = 'left';
     rrect(x, 800, yy + 28, 140, 14, 7); x.fillStyle = 'rgba(255,255,255,.1)'; x.fill(); rrect(x, 800, yy + 28, Math.max(7, 140 * r.p / 100), 14, 7); x.fillStyle = ok ? CC.mint : CC.coral; x.fill(); x.fillStyle = ok ? CC.mint : CC.coral; x.font = CF(700, 20); x.fillText(r.p + '%', 950, yy + 45); });
