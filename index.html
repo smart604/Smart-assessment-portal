@@ -228,6 +228,10 @@ function mf(raw) {
   while ((m = MATHRUN.exec(s))) { if (!MTRIG.test(m[0])) continue; const t = m[0].replace(/[.,:]+$/, ''); out += esc(s.slice(last, m.index)) + `<bdi dir="ltr">${esc(t)}</bdi>`; last = m.index + t.length; }
   return out + esc(s.slice(last));
 }
+const fmtWhen = ms => new Date(ms).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true });
+const toLocalInput = ms => new Date(ms - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+const isOpenNow = q => !!q && (q.status === 'live' || (q.status === 'scheduled' && Date.now() >= q.startAt && Date.now() < q.endAt));
+const cdText = ms => { const s = Math.max(0, Math.ceil(ms / 1000)), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return d ? `${d}d ${h}h` : h ? `${h}h ${m}m` : `${m}:${String(x).padStart(2, '0')}`; };
 const medalSvg = (rank, size = 44) => { const C = [['#ffe08a', '#f0a500', '#7a4b00'], ['#f1f5f9', '#94a3b8', '#334155'], ['#f6c79a', '#c2713a', '#5a2d0c']][Math.min(rank, 3) - 1]; return `<svg width="${size}" height="${size * 1.25}" viewBox="0 0 48 60" aria-label="Rank ${rank}"><path d="M13 0h8l5 17h-8zM35 0h-8l-5 17h8z" fill="${rank === 1 ? '#ef4444' : rank === 2 ? '#3b82f6' : '#22a06b'}"/><circle cx="24" cy="38" r="20" fill="${C[1]}"/><circle cx="24" cy="38" r="20" fill="url(#mg${rank})"/><circle cx="24" cy="38" r="15" fill="none" stroke="${C[2]}" stroke-opacity=".35" stroke-width="2"/><defs><radialGradient id="mg${rank}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${C[0]}"/><stop offset="1" stop-color="${C[1]}"/></radialGradient></defs><text x="24" y="46" text-anchor="middle" font-family="Sora,sans-serif" font-weight="800" font-size="22" fill="${C[2]}">${rank}</text></svg>`; };
 function shuffleSeed(arr, seed) { const a = arr.slice(); let s = hash(seed) || 1; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1));[a[i], a[j]] = [a[j], a[i]]; } return a; }
 const randCode = () => { let c; do { c = String(Math.floor(1000 + Math.random() * 9000)); } while (/^(\d)\1{3}$|1234|4321/.test(c)); return c; };
@@ -361,7 +365,7 @@ const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch { } };
 const schoolName = () => (S.settings && S.settings.school) || lsGet('sap_school') || DEFAULT_SCHOOL;
 const passPct = () => (S.settings && +S.settings.pass) || 40;
 const subjColor = s => colorOf(s || 'x');
-const quizById = id => S.quizzes.find(q => q.id === id);
+const quizById = id => S.quizzes.find(q => q.id === id) || (S.sq && S.sq[id]);
 const navBtn = (id, ic, label, badge) => `<button data-act="nav" data-v="${id}" class="${S.route === id ? 'on' : ''}">${ico(ic)}<span>${label}</span>${badge ? `<i class="badge">${badge}</i>` : ''}</button>`;
 const greeting = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; };
 const statTile = (icon, color, n, l) => `<div class="card stat pop"><div class="ci" style="--c:${color}">${ico(icon)}</div><div><div class="n">${n}</div><div class="l">${l}</div></div></div>`;
@@ -390,15 +394,23 @@ function viewLogin() {
 }
 
 function studentShell(inner) {
-  const me = S.me, xp = xpOf(), lv = Math.floor(xp / 250) + 1;
+  const me = S.me, xp = xpOf(), lv = lvOf(xp);
   return `<div class="top"><div class="in">${avatar(me ? me.name : '?', 38)}<div class="sp" style="min-width:0"><div class="fd b" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.95rem">${esc(me ? me.name : '')}</div><div class="xs mut">${me ? esc(me.grade) + ' · Roll ' + me.roll : ''}</div></div>
-  <span class="pill" title="Your level">${ico('zap', 14)} Lv ${lv}</span>${themeBtn()}<button class="ibtn" data-act="logout" aria-label="Sign out">${ico('power', 18)}</button></div></div>
+  <span class="pill" title="Your level">${ico('zap', 14)} Lv ${lv} · ${titleOf(lv)}</span>${themeBtn()}<button class="ibtn" data-act="logout" aria-label="Sign out">${ico('power', 18)}</button></div></div>
   <main class="fade">${inner}</main>
   <nav class="nav">${navBtn('home', 'home', t('home'))}${navBtn('results', 'trophy', t('results'))}${navBtn('att', 'cal', t('attendance'))}</nav>`;
 }
-const markedOf = () => S.results.filter(r => r.status === 'released');
-const xpOf = () => markedOf().reduce((a, r) => a + pctOf(r), 0);
-const totalStars = () => markedOf().reduce((a, r) => a + starsOf(pctOf(r), passPct()), 0);
+const resetAt = () => (S.me && S.me.resetAt) || 0;   // teacher can restart a student's XP / stars / average
+const markedOf = () => S.results.filter(r => r.status === 'released' && (r.at || 0) >= resetAt());
+const XPL = 100, MAXLV = 20;                         // 100 XP = 1 level; levels 1-20, then a new round starts
+const lvOf = xp => Math.floor(xp / XPL) % MAXLV + 1;
+const roundOf = xp => Math.floor(xp / (XPL * MAXLV)) + 1;
+const titleOf = lv => lv <= 5 ? 'Beginner' : lv <= 12 ? 'Explorer' : 'Champion';
+const titleIc = lv => lv <= 5 ? '🌱' : lv <= 12 ? '🧭' : '🏆';
+const avgBankOf = () => (S.me && (S.me.abank || S.me.bank)) || { n: 0, sp: 0 };   // average never restarts
+const bankOf = () => (S.me && S.me.bank) || { n: 0, sp: 0, stars: 0 };   // totals of quizzes the teacher deleted later: XP and stars are never lost
+const xpOf = () => markedOf().reduce((a, r) => a + pctOf(r), 0) + (bankOf().sp || 0);
+const totalStars = () => markedOf().reduce((a, r) => a + starsOf(pctOf(r), passPct()), 0) + (bankOf().stars || 0);
 const attPctOf = list => { const P = list.filter(a => a.status === 'P').length, A = list.filter(a => a.status === 'A').length; return P + A ? Math.round(P / (P + A) * 100) : null; };
 const starStr = n => `<span class="stars">${'★'.repeat(n)}<span style="opacity:.25">${'★'.repeat(3 - n)}</span></span>`;
 const emptyBox = (ic, msg) => `<div class="card empty">${ico(ic)}<div>${msg}</div></div>`;
@@ -407,19 +419,30 @@ const emptyBox = (ic, msg) => `<div class="card empty">${ico(ic)}<div>${msg}</di
 function stuHome() {
   if (!S.meLoaded) return `<div class="empty">${ico('clock')}</div>`;
   const me = S.me; if (!me) return emptyBox('warn', t('notFound'));
-  const m = markedOf(), avg = m.length ? Math.round(m.reduce((a, r) => a + pctOf(r), 0) / m.length) : 0, ap = attPctOf(S.att);
-  const xp = xpOf(), lv = Math.floor(xp / 250) + 1, prog = (xp % 250) / 250 * 100;
+  const m = markedOf(), bk = bankOf(), all = S.results.filter(r => r.status === 'released'), ab = avgBankOf(), avg = all.length + ab.n ? Math.round((all.reduce((a, r) => a + pctOf(r), 0) + ab.sp) / (all.length + ab.n)) : 0, ap = attPctOf(S.att);
+  const xp = xpOf(), lv = lvOf(xp), prog = (xp % XPL) / XPL * 100;
   const live = S.quizzes.filter(q => q.status === 'live' && (q.grade === 'All' || q.grade === me.grade));
   const mine = id => S.results.find(r => r.quizId === id);
   const notices = [...S.notices].sort((a, b) => b.at - a.at).slice(0, 4);
   return `<div class="hero pop"><div class="mut b sm">${greeting()}</div><h1 style="margin:.1rem 0 .9rem">${esc(me.name.split(' ')[0])} <span style="font-weight:400">👋</span></h1>
-    <div class="card" style="padding:.8rem 1rem;background:var(--card)"><div class="row"><div class="ci" style="--c:var(--sun)">${ico('zap')}</div><div class="sp"><div class="row"><b class="fd">Level ${lv}</b><span class="sp"></span><span class="xs mut">${Math.round(250 - xp % 250)} XP to level ${lv + 1}</span></div><div class="bar" style="margin-top:.4rem"><i style="width:${prog}%"></i></div></div></div></div></div>
-  <div class="grid g4" style="margin-top:.9rem">${statTile('quiz', 'var(--p1)', S.results.length, t('completed'))}${statTile('chart', 'var(--sky)', avg + '%', t('avg'))}${statTile('star', 'var(--sun)', totalStars(), t('stars'))}${statTile('cal', 'var(--mint)', ap === null ? '–' : ap + '%', t('attPct'))}</div>
+    <div class="card" style="padding:.8rem 1rem;background:var(--card)"><div class="row"><div class="ci" style="--c:var(--sun)">${ico('zap')}</div><div class="sp"><div class="row"><b class="fd">${titleIc(lv)} Level ${lv} · ${titleOf(lv)}${roundOf(xp) > 1 ? ` <span class="pill" style="font-size:.68rem">Round ${roundOf(xp)}</span>` : ''}</b><span class="sp"></span><span class="xs mut">${Math.round(XPL - xp % XPL)} XP to level ${lv % 100 + 1}</span></div><div class="bar" style="margin-top:.4rem"><i style="width:${prog}%"></i></div></div></div></div></div>
+  <div class="grid g4" style="margin-top:.9rem">${statTile('quiz', 'var(--p1)', S.results.filter(r => (r.at || 0) >= resetAt()).length + bk.n, t('completed'))}${statTile('chart', 'var(--sky)', avg + '%', t('avg'))}${statTile('star', 'var(--sun)', totalStars(), t('stars'))}${statTile('cal', 'var(--mint)', ap === null ? '–' : ap + '%', t('attPct'))}</div>
+  ${pendBanner()}
   <div class="sec"><h2>${t('liveNow')}</h2></div>
   ${live.length ? `<div class="col">${live.map(q => { const r = mine(q.id); return `<div class="card qcard hov pop" style="--ac:${subjColor(q.subject)}"><div class="row wrap"><div class="ci" style="--c:${subjColor(q.subject)};width:46px;height:46px">${ico('book', 22)}</div><div class="sp" style="min-width:180px"><div class="row wrap" style="gap:.4rem"><span class="pill live"><i class="dot"></i> LIVE</span><span class="pill">${esc(q.subject)}</span></div><h3 dir="auto" style="margin:.35rem 0 .1rem">${esc(q.title)}</h3><div class="sm mut">${q.questions.length} ${t('questions')} · ${q.mins} ${t('minutes')} · ${q.total} ${t('marks')}</div></div>
       ${r ? `<span class="pill live">${ico('check', 14)} ${t('done')}</span>` : `<button class="btn" data-act="intro" data-id="${q.id}">${ico('play', 16)} ${t('start')}</button>`}</div></div>`; }).join('')}</div>` : emptyBox('book', t('noLive'))}
+  ${upcomingHTML(me, live)}
   <div class="sec"><h2>${t('notices')}</h2></div>
   ${notices.length ? `<div class="col">${notices.map(noticeCard).join('')}</div>` : emptyBox('bell', t('noNotices'))}`;
+}
+const pendBanner = () => { const n = getPend().length; return n ? `<div class="card" style="margin-top:.9rem;border-color:color-mix(in srgb,var(--sun) 55%,transparent)"><div class="row wrap"><div class="ci" style="--c:var(--sun)">${ico('warn', 20)}</div><div class="sp" style="min-width:200px"><b>${n} answer sheet${n > 1 ? 's' : ''} saved on this phone</b><div class="xs mut">Waiting for internet. It will be sent automatically. Keep this page open.</div></div><button class="btn sm" data-act="retryPend">Send now</button></div></div>` : ''; };
+function upcomingHTML(me, live) {
+  const liveIds = new Set(live.map(q => q.id)), now = Date.now(), mineR = id => S.results.some(r => r.quizId === id);
+  const list = (S.sched || []).filter(q => (q.grade === 'All' || q.grade === me.grade) && now < q.endAt && !liveIds.has(q.id) && !mineR(q.id)).sort((a, b) => a.startAt - b.startAt);
+  if (!list.length) return '';
+  return `<div class="sec"><h2>Upcoming tests</h2></div><div class="col">${list.map(q => { const open = now >= q.startAt;
+    return `<div class="card qcard hov pop" style="--ac:${subjColor(q.subject)}"><div class="row wrap"><div class="ci" style="--c:${subjColor(q.subject)};width:46px;height:46px">${ico(open ? 'book' : 'clock', 22)}</div><div class="sp" style="min-width:180px"><div class="row wrap" style="gap:.4rem">${open ? '<span class="pill live"><i class="dot"></i> LIVE</span>' : '<span class="pill draft">SCHEDULED</span>'}<span class="pill">${esc(q.subject)}</span></div><h3 dir="auto" style="margin:.35rem 0 .1rem">${esc(q.title)}</h3><div class="sm mut">${q.n} ${t('questions')} · ${q.mins} ${t('minutes')} · ${q.total} ${t('marks')}</div><div class="sm b" style="margin-top:.25rem;color:var(--${open ? 'mint' : 'sun'})">${open ? `Closes ${fmtWhen(q.endAt)}` : `Opens ${fmtWhen(q.startAt)} · in <span class="cd" data-t="${q.startAt}">${cdText(q.startAt - now)}</span>`}</div></div>
+    ${open ? `<button class="btn" data-act="introS" data-id="${q.id}">${ico('play', 16)} ${t('start')}</button>` : `<button class="btn ghost" disabled style="opacity:.6">${ico('clock', 15)} Not open yet</button>`}</div></div>`; }).join('')}</div>`;
 }
 const noticeCard = n => `<div class="card" style="${n.priority === 'important' ? 'border-color:color-mix(in srgb,var(--coral) 50%,transparent);background:color-mix(in srgb,var(--coral) 8%,transparent)' : ''}"><div class="row wrap" style="gap:.5rem">${n.priority === 'important' ? `<span class="pill bad">${ico('warn', 13)} ${t('important')}</span>` : `<span class="ci" style="width:28px;height:28px;border-radius:9px;--c:var(--p1)">${ico('bell', 15)}</span>`}<h3 class="sp" dir="auto">${esc(n.title)}</h3><span class="xs mut">${fmtDate(n.at)}</span></div><p class="mut sm" dir="auto" style="margin-top:.4rem">${esc(n.body)}</p></div>`;
 
@@ -440,7 +463,7 @@ function stuResults() {
     return `<div class="card qcard pop" style="--ac:${subjColor(r.subject)}"><div class="row"><div class="sp" style="min-width:0"><span class="pill">${esc(r.subject)}</span><h3 dir="auto" style="margin:.35rem 0 .1rem">${esc(r.title)}</h3><div class="xs mut">${fmtDate(r.at)}</div>
     ${r.status === 'released' ? `<div style="margin-top:.45rem">${starStr(starsOf(p, passPct()))} <span class="pill ${ok ? 'live' : 'bad'}">${ok ? t('pass') : t('fail')}</span></div>` : `<div class="mut sm" style="margin-top:.45rem">${t('waiting')}</div>`}</div>
     ${r.status === 'released' ? `<div class="ring" style="--p:${p};--ac:${ok ? 'var(--mint)' : 'var(--coral)'}"><i>${p}%</i></div>` : ''}</div>
-    ${r.status === 'released' ? `<div class="row" style="margin-top:.7rem"><span class="b sm">${t('score')}: ${r.score}/${r.total}</span><span class="sp"></span>${r.key && r.qs ? `<button class="btn sm ghost" data-act="review" data-id="${r.id}">${ico('search', 15)} ${t('review')}</button>` : ''}</div>` : ''}</div>`;
+    ${r.status === 'released' ? `<div class="row" style="margin-top:.7rem"><span class="b sm">${t('score')}: ${r.score}/${r.total}</span><span class="sp"></span></div><div class="row wrap" style="margin-top:.6rem;gap:.4rem"><button class="btn sm mint" data-act="myCard" data-id="${r.id}">${ico('down', 15)} Result card</button><button class="btn sm ghost" data-act="classRes" data-id="${r.id}">${ico('trophy', 15)} Class result</button>${r.key && r.qs ? `<button class="btn sm ghost" data-act="review" data-id="${r.id}">${ico('search', 15)} ${t('review')}</button>` : ''}</div>` : ''}</div>`;
   }).join('') : emptyBox('trophy', t('noResults'))}</div>`;
 }
 
@@ -461,7 +484,7 @@ function introSheet(q) {
   return `<div class="sheet"><div class="c"><div class="ci" style="--c:${subjColor(q.subject)};width:56px;height:56px;margin:0 auto .6rem;border-radius:18px">${ico('book', 28)}</div><h2 dir="auto">${esc(q.title)}</h2>
   <p class="mut sm" style="margin-top:.2rem">${esc(q.subject)} · ${q.questions.length} ${t('questions')} · ${q.mins} ${t('minutes')} · ${q.total} ${t('marks')}</p></div>
   <div class="card col sm" style="margin:1rem 0;gap:.55rem"><div class="b">${t('rules')}</div><div class="row" style="align-items:flex-start">${ico('warn', 18)}<span>${t('rule1')}</span></div><div class="row" style="align-items:flex-start">${ico('clock', 18)}<span>${t('rule2')}</span></div><div class="row" style="align-items:flex-start">${ico('target', 18)}<span>${t('rule3')}</span></div></div>
-  <div class="row"><button class="btn ghost" data-act="closeModal">${t('cancel')}</button><button class="btn mint sp" data-act="begin" data-id="${q.id}">${ico('play', 16)} ${t('ready')}</button></div></div>`;
+  ${q.status === 'scheduled' ? `<div class="sm" style="margin-bottom:.8rem;color:var(--sun)">This test closes at ${fmtWhen(q.endAt)}. When the time ends, your quiz is submitted automatically.</div>` : ''}<div class="row"><button class="btn ghost" data-act="closeModal">${t('cancel')}</button><button class="btn mint sp" data-act="begin" data-id="${q.id}">${ico('play', 16)} ${t('ready')}</button></div></div>`;
 }
 
 const isWritten = qq => qq && qq.type === 'written';
@@ -492,6 +515,13 @@ function submitSheet() {
   return `<div class="sheet c"><div class="ci" style="--c:${un ? 'var(--sun)' : 'var(--mint)'};width:56px;height:56px;margin:0 auto .6rem;border-radius:18px">${ico(un ? 'warn' : 'check', 28)}</div><h2>${t('submitSure')}</h2>
   <p class="mut" style="margin:.4rem 0 1.1rem">${un ? `${un} ${t('unanswered')}` : a.quiz.questions.length + ' ' + t('answered')}</p>
   <div class="row"><button class="btn ghost sp" data-act="closeModal">${t('prev')}</button><button class="btn mint sp" data-act="doSubmit">${t('submit')}</button></div></div>`;
+}
+const queuedSheet = () => `<div class="sheet c"><div class="ci" style="--c:var(--sun);width:64px;height:64px;margin:0 auto .7rem;border-radius:20px">${ico('warn', 32)}</div><h2>Saved on your phone</h2><p class="mut" style="margin:.4rem 0 1.1rem">Internet is not working right now. Your answers are safe on this phone and will be sent automatically when internet returns. Please keep this page open.</p><button class="btn block" data-act="closeModal">OK</button></div>`;
+function classSheet(b, r) {
+  const rows = b.rows || [], me = S.me, mineRow = rows.find(x => x.sid === me.id), top = rows.filter(x => x.rank <= 3);
+  return `<div class="sheet wide"><div class="row"><div class="sp"><h2 dir="auto">${esc(b.title)}</h2><div class="xs mut">Class result · ${rows.length} students</div></div><button class="ibtn" data-act="closeModal">${xIcon(18)}</button></div>
+  ${mineRow ? `<div class="card row" style="margin:.8rem 0;border-color:var(--p1)"><div class="mdl">${mineRow.rank <= 3 ? medalSvg(mineRow.rank, 40) : ''}</div><div class="sp"><div class="b">Your rank: #${mineRow.rank}</div><div class="xs mut">${mineRow.score}/${mineRow.total} · ${mineRow.p}%</div></div></div>` : ''}
+  <div class="col" style="gap:.4rem;max-height:55vh;overflow-y:auto">${rows.map(x => `<div class="card row" style="padding:.55rem .8rem;${x.sid === me.id ? 'border-color:var(--p1);background:color-mix(in srgb,var(--p1) 12%,transparent)' : ''}"><div style="width:34px;text-align:center" class="b">${x.rank <= 3 ? `<span class="mdl" style="display:inline-grid">${medalSvg(x.rank, 24)}</span>` : x.rank}</div><div class="sp" style="min-width:0"><div class="b sm" dir="auto" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.name)}</div><div class="xs mut">${esc(x.grade || '')} · Roll ${x.roll}</div></div><div class="b sm">${x.score}/${x.total} · ${x.p}%</div></div>`).join('')}</div></div>`;
 }
 const doneSheet = () => `<div class="sheet c"><div class="ci" style="--c:var(--mint);width:64px;height:64px;margin:0 auto .7rem;border-radius:20px">${ico('check', 32)}</div><h2>${t('submittedTitle')}</h2><p class="mut" style="margin:.4rem 0 1.1rem">${t('submittedMsg')}</p><button class="btn block" data-act="closeModal">Continue</button></div>`;
 
@@ -534,7 +564,7 @@ const empty = (ic, msg, btn) => `<div class="card empty">${ico(ic)}<p>${msg}</p>
 function tHome() {
   const marked = S.results.map(gradeOf).filter(g => g && g.graded);
   const avg = marked.length ? Math.round(marked.reduce((a, g) => a + g.score / g.total * 100, 0) / marked.length) : 0;
-  const live = S.quizzes.filter(q => q.status === 'live');
+  const live = S.quizzes.filter(isOpenNow), upc = S.quizzes.filter(q => q.status === 'scheduled' && Date.now() < q.startAt).sort((a, b) => a.startAt - b.startAt);
   const rm = new Map(S.results.map(r => [r.quizId + '_' + r.sid, r]));
   const recent = [...S.results].sort((a, b) => b.at - a.at).slice(0, 6);
   return `<div class="hero pop"><div class="mut b sm">${new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</div><h1 style="margin-top:.1rem">${greeting()}</h1></div>
@@ -545,6 +575,7 @@ function tHome() {
     <div class="bar" style="margin:.7rem 0"><i style="width:${stu.length ? done / stu.length * 100 : 0}%"></i></div>
     <div class="row wrap" style="gap:.4rem">${stu.map(s => `<div class="seat ${rm.has(q.id + '_' + s.id) ? 'done' : ''}" title="${esc(s.name)}">${s.roll}</div>`).join('')}</div></div>`; }).join('')
     : empty('radar', 'No live quiz right now. Create a quiz or take a draft live.', `<button class="btn" data-act="newQuiz">${ico('plus', 16)} New quiz</button>`)}
+  ${upc.length ? `<div class="sec"><h2>Scheduled</h2></div><div class="col" style="gap:.5rem">${upc.map(q => `<div class="card row wrap" style="padding:.65rem 1rem"><span class="ci" style="width:34px;height:34px;--c:var(--sun)">${ico('clock', 17)}</span><div class="sp" style="min-width:160px"><div class="b sm" dir="auto">${esc(q.title)} <span class="xs mut">· ${esc(q.grade)}</span></div><div class="xs mut">${fmtWhen(q.startAt)} → ${fmtWhen(q.endAt)}</div></div><span class="pill draft">in <span class="cd" data-t="${q.startAt}">${cdText(q.startAt - Date.now())}</span></span></div>`).join('')}</div>` : ''}
   <div class="sec"><h2>Recent submissions</h2></div>
   ${recent.length ? `<div class="col" style="gap:.5rem">${recent.map(r => `<div class="card row" style="padding:.65rem 1rem">${avatar(r.name, 36)}<div class="sp" style="min-width:0"><div class="b sm">${esc(r.name)} <span class="xs mut">· ${esc(r.grade || '')}</span></div><div class="xs mut" dir="auto">${esc(r.title)}</div></div>${STATE_PILL[rstate(r)]}</div>`).join('')}</div>` : empty('file', 'No submissions yet.')}`;
 }
@@ -553,9 +584,9 @@ function tHome() {
 function tQuizzes() {
   const list = [...S.quizzes].sort((a, b) => b.createdAt - a.createdAt), cnt = id => S.results.filter(r => r.quizId === id).length;
   return `<div class="sec" style="margin-top:0"><h2>${t('quizzes')}</h2><button class="btn" data-act="newQuiz">${ico('plus', 16)} New quiz</button></div>
-  ${list.length ? `<div class="grid g3">${list.map(q => `<div class="card qcard pop" style="--ac:${subjColor(q.subject)}"><div class="row wrap" style="gap:.4rem"><span class="pill ${q.status}">${q.status === 'live' ? '<i class="dot"></i> ' : ''}${q.status.toUpperCase()}</span><span class="pill">${esc(q.subject)}</span><span class="pill">${esc(q.grade)}</span></div>
-    <h3 dir="auto" style="margin:.5rem 0 .1rem">${esc(q.title)}</h3><div class="sm mut">${q.questions.length} questions · ${q.mins} min · ${q.total} marks · ${cnt(q.id)} submitted</div>
-    <div class="row wrap" style="margin-top:.8rem;gap:.4rem">${q.status === 'live' ? `<button class="btn sm coral" data-act="qstatus" data-id="${q.id}" data-v="closed">${ico('stop', 14)} Stop</button>` : `<button class="btn sm mint" data-act="qstatus" data-id="${q.id}" data-v="live">${ico('play', 14)} Go live</button>`}
+  ${list.length ? `<div class="grid g3">${list.map(q => `<div class="card qcard pop" style="--ac:${subjColor(q.subject)}"><div class="row wrap" style="gap:.4rem">${(() => { const on = isOpenNow(q), sc = q.status === 'scheduled'; return `<span class="pill ${on ? 'live' : sc ? 'draft' : q.status}">${on ? '<i class="dot"></i> ' : ''}${on ? (sc ? 'LIVE (auto)' : 'LIVE') : sc ? (Date.now() >= q.endAt ? 'ENDED' : 'SCHEDULED') : q.status.toUpperCase()}</span>`; })()}<span class="pill">${esc(q.subject)}</span><span class="pill">${esc(q.grade)}</span></div>
+    <h3 dir="auto" style="margin:.5rem 0 .1rem">${esc(q.title)}</h3><div class="sm mut">${q.questions.length} questions · ${q.mins} min · ${q.total} marks · ${cnt(q.id)} submitted</div>${q.status === 'scheduled' ? `<div class="sm b" style="margin-top:.3rem;color:var(--sun)">${ico('clock', 14)} ${fmtWhen(q.startAt)} → ${fmtWhen(q.endAt)}</div>` : ''}
+    <div class="row wrap" style="margin-top:.8rem;gap:.4rem">${isOpenNow(q) ? `<button class="btn sm coral" data-act="qstatus" data-id="${q.id}" data-v="closed">${ico('stop', 14)} Stop</button>` : `<button class="btn sm mint" data-act="qstatus" data-id="${q.id}" data-v="live">${ico('play', 14)} ${q.status === 'scheduled' ? 'Go live now' : 'Go live'}</button>`}${q.status === 'scheduled' && !isOpenNow(q) ? `<button class="btn sm ghost" data-act="qstatus" data-id="${q.id}" data-v="draft">Cancel schedule</button>` : ''}
     <button class="btn sm ghost" data-act="editQuiz" data-id="${q.id}">${ico('edit', 14)} Edit</button><button class="btn sm ghost" data-act="dupQuiz" data-id="${q.id}" title="Duplicate">${ico('copy', 14)}</button><button class="btn sm ghost" data-act="delQuiz" data-id="${q.id}" title="Delete">${ico('trash', 14)}</button></div></div>`).join('')}</div>`
     : empty('quiz', 'Create your first quiz.', `<button class="btn" data-act="newQuiz">${ico('plus', 16)} New quiz</button>`)}`;
 }
@@ -575,6 +606,8 @@ function tQuizEdit() {
   <label class="f">Class<select data-dh="grade">${['All', ...gradesList()].map(s => `<option ${d.grade === s ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></label>
   <label class="f">Time limit (minutes)<input type="number" min="1" max="180" data-dh="mins" value="${d.mins}"></label>
   <div class="col" style="gap:.5rem;align-self:end;padding-bottom:.4rem"><label class="row b sm" style="gap:.6rem"><input type="checkbox" data-dh="reveal" ${d.reveal ? 'checked' : ''}> Show correct answers to students after release</label><label class="row b sm" style="gap:.6rem"><input type="checkbox" data-dh="hold" ${d.hold ? 'checked' : ''}> Hold results (I will release them manually)</label></div></div></div>
+  <div class="card col" style="margin-top:.9rem;gap:.6rem"><label class="row b" style="gap:.6rem"><input type="checkbox" data-dh="sched" data-chg="schedToggle" ${d.sched ? 'checked' : ''}> ${ico('clock', 17)} Schedule this test (starts and stops automatically)</label>
+  ${d.sched ? `<div class="col"><label class="f">Opens on (date and time)<input type="datetime-local" data-dh="st" value="${esc(d.st || '')}"></label><label class="f">Closes on (date and time)<input type="datetime-local" data-dh="en" value="${esc(d.en || '')}"></label></div><div class="xs mut">Students see the test on their dashboard before it opens, but can start it only inside this time. Quiz is auto-submitted when each student's time (or the closing time) ends. You can still use Go live / Stop manually anytime.</div>` : '<div class="xs mut">Off: the test stays a draft until you tap Go live.</div>'}</div>
   <details class="card" style="margin-top:.9rem"><summary>Bulk paste (add many questions at once)</summary><p class="sm mut" style="margin:.4rem 0">Write the question, then options A) B) C) D). Put * at the end of the correct option. For a written question write <b>W: your question</b> on one line.</p><pre class="sm" style="background:var(--inp);padding:.6rem .8rem;border-radius:10px;overflow:auto">What is 2+2?
 A) 3
 B) 4*
@@ -582,7 +615,7 @@ C) 5</pre>
   <textarea id="bulk" dir="auto" rows="6" placeholder="Paste here…" style="margin-top:.5rem"></textarea><button class="btn sm" data-act="bulkAdd" style="margin-top:.5rem">${ico('plus', 15)} Add to quiz</button></details>
   <div class="col" style="margin-top:.9rem">${d.questions.map(qEditCard).join('')}</div>
   <div class="row wrap" style="margin-top:.9rem"><button class="btn ghost" data-act="addQ">${ico('plus', 16)} Add question</button><span class="sp"></span><span class="mut b sm">${d.questions.length} questions · ${d.questions.reduce((a, q) => a + (+q.m || 0), 0)} marks</span></div>
-  <div class="row wrap stickybar" style="margin-top:1rem"><button class="btn ghost sp" data-act="saveQuiz" data-live="0" style="background:var(--surface)">Save draft</button><button class="btn mint sp" data-act="saveQuiz" data-live="1">${ico('play', 15)} Save &amp; go live</button></div>`;
+  <div class="row wrap stickybar" style="margin-top:1rem"><button class="btn ghost sp" data-act="saveQuiz" data-live="0" style="background:var(--surface)">Save draft</button>${d.sched ? `<button class="btn mint sp" data-act="saveQuiz" data-live="2">${ico('clock', 15)} Schedule test</button>` : `<button class="btn mint sp" data-act="saveQuiz" data-live="1">${ico('play', 15)} Save &amp; go live</button>`}</div>`;
 }
 
 /* ===================== TEACHER: RESULTS ===================== */
@@ -616,13 +649,13 @@ function tResults() {
   ${pendingCount() ? `<div class="card row" style="margin-top:.8rem;border-color:var(--sun)">${ico('clock', 18)}<span class="sp b sm">${pendingCount()} submission(s) need marking or grading</span><button class="btn sm" data-act="markNow">Mark now</button></div>` : ''}
   ${rows.length ? `<div class="grid g4" style="margin-top:.8rem">${statTile('users', 'var(--p1)', gr.length, 'Graded')}${statTile('chart', 'var(--sky)', avg + '%', 'Average')}${statTile('trophy', 'var(--sun)', (gr.length ? Math.max(...gr.map(r => r.p)) : 0) + '%', 'Highest')}${statTile('target', 'var(--mint)', pr + '%', 'Pass rate')}</div>
   ${podiumHTML(rows)}
-  <div class="row wrap" style="margin:.9rem 0 .3rem"><button class="btn sm" data-act="cardMerit">${ico('trophy', 15)} Merit list image</button>${one && rel ? `<button class="btn sm mint" data-act="releaseAll">${ico('check', 15)} Release all (${rel})</button>` : ''}<button class="btn sm ghost" data-act="printRes">${ico('print', 15)} Print / PDF</button><button class="btn sm ghost" data-act="csvRes">${ico('down', 15)} CSV</button></div>
+  <div class="row wrap" style="margin:.9rem 0 .3rem"><button class="btn sm" data-act="cardMerit">${ico('trophy', 15)} Merit list image</button>${one ? (() => { const qq = quizById(S.resQuiz); return qq && qq.announcedAt ? `<button class="btn sm ghost" data-act="announce">${ico('trophy', 15)} Update class result</button><button class="btn sm ghost" data-act="unannounce">Hide class result</button>` : `<button class="btn sm mint" data-act="announce">${ico('trophy', 15)} Announce class result</button>`; })() : ''}${one && rel ? `<button class="btn sm mint" data-act="releaseAll">${ico('check', 15)} Release all (${rel})</button>` : ''}<button class="btn sm ghost" data-act="printRes">${ico('print', 15)} Print / PDF</button><button class="btn sm ghost" data-act="csvRes">${ico('down', 15)} CSV</button></div>
   ${one ? `<div class="xs mut" style="margin-bottom:.5rem">Students see their result only after you release it. Share a result card to a parent with the chat button.</div>` : ''}
   <div class="scroll"><table class="tbl"><thead><tr><th>Rank</th><th>Student</th><th>Score</th><th>%</th><th>Status</th><th></th></tr></thead><tbody>${rows.map(r => `<tr><td class="b">${r.graded ? (medal(r.rank - 1) || r.rank) : '–'}</td>
     <td><div class="row" style="gap:.55rem">${avatar(r.name, 32)}<div><div class="b sm">${esc(r.name)}</div><div class="xs mut">${esc(r.grade || '')} · Roll ${r.roll}${r.sw ? ` · <span style="color:var(--coral)">${r.sw} tab switch</span>` : ''}${r.cp ? ` · <span style="color:var(--coral)">${r.cp} copy try</span>` : ''}${!one ? ` · ${r.n} quizzes` : ''}</div></div></div></td>
     <td class="b">${r.score != null && (r.graded || r.state === 'review') ? `${r.score}/${r.total}${r.state === 'review' ? '+' : ''}` : '…'}</td><td>${r.graded ? `<span class="pill ${r.p >= pass ? 'live' : 'bad'}">${r.p}%</span>` : ''}</td>
     <td>${one ? STATE_PILL[r.state] : ''}</td>
-    <td>${one ? `<div class="row" style="gap:.3rem;justify-content:flex-end">${r.state === 'review' ? `<button class="btn sm" data-act="grade" data-id="${r.id}">Grade</button>` : ''}${r.state === 'ready' ? `<button class="btn sm mint" data-act="release" data-id="${r.id}">Release</button>` : ''}${r.state === 'released' ? `<button class="btn sm ghost" data-act="hide" data-id="${r.id}">Hide</button>` : ''}${r.graded ? `<button class="btn sm ghost" data-act="cardRes" data-id="${r.id}" title="Share result card">${ico('chat', 14)}</button>` : ''}${(r.state === 'ready' || r.state === 'released') && quizHasWritten(r.quizId) ? `<button class="btn sm ghost" data-act="grade" data-id="${r.id}" title="Edit grading">${ico('edit', 14)}</button>` : ''}<button class="btn sm ghost" data-act="retake" data-id="${r.id}" title="Allow retake">${ico('retry', 14)}</button></div>` : ''}</td></tr>`).join('')}</tbody></table></div>` : empty('chart', 'No results for this quiz yet.')}`;
+    <td>${one ? `<div class="row" style="gap:.3rem;justify-content:flex-end">${r.state === 'review' ? `<button class="btn sm" data-act="grade" data-id="${r.id}">Grade</button>` : ''}${r.state === 'ready' ? `<button class="btn sm mint" data-act="release" data-id="${r.id}">Release</button>` : ''}${r.state === 'released' ? `<button class="btn sm ghost" data-act="hide" data-id="${r.id}">Hide</button>` : ''}${(r.state === 'ready' || r.state === 'released') && quizHasWritten(r.quizId) ? `<button class="btn sm ghost" data-act="grade" data-id="${r.id}" title="Edit grading">${ico('edit', 14)}</button>` : ''}<button class="btn sm ghost" data-act="retake" data-id="${r.id}" title="Allow retake">${ico('retry', 14)}</button></div>` : ''}</td></tr>`).join('')}</tbody></table></div>` : empty('chart', 'No results for this quiz yet.')}`;
 }
 function gradeSheet(r) {
   const q = quizById(r.quizId); if (!q) return `<div class="sheet">Quiz not found.</div>`;
@@ -653,7 +686,7 @@ function tStudents() {
   <div class="xs mut">Format: <b>roll, name, password</b>. If you write only a name, the next free roll and a random password are used.</div>
   <label class="f">Class for these students<select name="grade">${gradesList().map(g => `<option ${g === S.gf ? 'selected' : ''}>${esc(g)}</option>`).join('')}</select></label><button class="btn mint">Create accounts</button></form></details>
   <div class="grid g3" style="margin-top:.9rem">${list.map(s => `<div class="card pop"><div class="row">${avatar(s.name, 44)}<div class="sp" style="min-width:0"><div class="b" dir="auto">${esc(s.name)}</div><div class="xs mut">${esc(s.grade)} · Roll ${s.roll}</div></div><span class="pill" title="Password" style="font-family:Sora">${ico('key', 13)} ${esc(s.code)}</span></div>
-  <div class="row" style="margin-top:.7rem;gap:.4rem"><button class="btn sm vio sp" data-act="report" data-id="${s.id}">${ico('file', 14)} Report</button><button class="btn sm ghost" data-act="editStu" data-id="${s.id}" title="Edit">${ico('edit', 14)}</button><button class="btn sm ghost" data-act="delStu" data-id="${s.id}" title="Delete">${ico('trash', 14)}</button></div></div>`).join('')}</div>
+  <div class="row" style="margin-top:.7rem;gap:.4rem"><button class="btn sm vio sp" data-act="report" data-id="${s.id}">${ico('file', 14)} Report</button><button class="btn sm ghost" data-act="resetStu" data-id="${s.id}" title="Restart XP and level">${ico('retry', 14)}</button><button class="btn sm ghost" data-act="editStu" data-id="${s.id}" title="Edit">${ico('edit', 14)}</button><button class="btn sm ghost" data-act="delStu" data-id="${s.id}" title="Delete">${ico('trash', 14)}</button></div></div>`).join('')}</div>
   ${list.length ? '' : empty('users', S.students.length ? 'No students in this class.' : 'No students yet. Add your first student above.')}`;
 }
 function editStuSheet(s) {
@@ -691,10 +724,16 @@ function settingsSheet() {
   <label class="f">Classes (comma separated)<input name="grades" value="${esc(gradesList().join(', '))}"></label>
   <label class="f">Subjects (comma separated)<input name="subjects" value="${esc(subjectsList().join(', '))}"></label><button class="btn mint">Save settings</button></form>
   <div class="b sm" style="margin:1rem 0 .5rem">Theme</div><div class="seg">${THEMES.map(x => `<button data-act="setTheme" data-v="${x.id}" class="${cur === x.id ? 'on' : ''}">${x.name}</button>`).join('')}</div>
+  <div class="b sm" style="margin:1.1rem 0 .3rem">New month</div>
+  <div class="xs mut">Restart XP, level, stars and quizzes done of all students (for example every month or term). Average marks, results and attendance are not changed.</div>
+  <button class="btn sm coral" data-act="resetAllStu" style="margin-top:.5rem">${ico('retry', 14)} Restart all students' XP and level</button>
+  <div class="b sm" style="margin:1.1rem 0 .3rem">Backup</div>
+  <div class="xs mut">Saves students, quizzes, results, grades, attendance and notices in one file. Written-answer photos are not included. Keep the file safe (it contains student passwords).</div>
+  <div class="row wrap" style="gap:.4rem;margin-top:.5rem"><button class="btn sm mint" data-act="backup">Download backup</button><button class="btn sm ghost" data-act="restorePick">Restore from backup</button><input type="file" id="restoreFile" accept=".json,application/json" hidden data-chg="restoreFile"></div>
   <div class="b sm" style="margin:1.1rem 0 .3rem">Free up space (keeps the app fast)</div>
   <div class="xs mut">Marks, XP and stars are only numbers and do not slow the app. Photos and old records use space. Download the results CSV first.</div>
   <label class="f" style="margin-top:.5rem">Older than<select id="cleanAge"><option value="30">30 days</option><option value="60">60 days</option><option value="90" selected>90 days</option><option value="180">6 months</option><option value="0">Everything (all)</option></select></label>
-  <div class="col" style="gap:.4rem;margin-top:.5rem"><button class="btn sm ghost" data-act="cleanImages">Delete answer photos (safe: marks stay)</button><button class="btn sm ghost" data-act="cleanAtt">Delete old attendance</button><button class="btn sm coral" data-act="cleanResults">Delete old results (affects student XP and average)</button></div>
+  <div class="col" style="gap:.4rem;margin-top:.5rem"><button class="btn sm ghost" data-act="cleanImages">Delete answer photos (safe: marks stay)</button><button class="btn sm ghost" data-act="cleanAtt">Delete old attendance</button><button class="btn sm coral" data-act="cleanResults">Delete old results (XP and level are kept)</button></div>
   ${DEMO ? `<button class="btn sm ghost" data-act="demoReset" style="margin-top:.8rem">Reset demo data</button>` : ''}</div>`;
 }
 
@@ -721,7 +760,7 @@ function printHTML(html) {
 const S = {
   gf: 'all', loading: true, user: null, role: null, loginRole: 'student', route: 'home',
   settings: null, grades: {}, gradeImgs: {}, gradeImgsLoaded: false, cardFile: null, me: null, meLoaded: false, students: [], quizzes: [], keys: {}, results: [], notices: [], att: [],
-  attDate: todayStr(), attDraft: {}, attLoaded: false, resQuiz: null, draft: null, attempt: null, reportAtt: [], reportRemark: ''
+  sched: [], sq: {}, attDate: todayStr(), attDraft: {}, attLoaded: false, resQuiz: null, draft: null, attempt: null, reportAtt: [], reportRemark: ''
 };
 const app = $('#app'), modal = $('#modal');
 const ACT = {}, FORMS = {}, CHG = {};
@@ -809,7 +848,8 @@ FORMS.settings = async fd => {
 
 /* ===================== DATA WATCHERS ===================== */
 let unsubs = [], attUnsub = null, settingsInit = false;
-function stopWatches() { unsubs.forEach(u => u()); unsubs = []; attUnsub && attUnsub(); attUnsub = null; }
+function stopWatches() { unsubs.forEach(u => u()); unsubs = []; attUnsub && attUnsub(); attUnsub = null; clearInterval(hk); hk = null; }
+let hk = null;
 function startWatches() {
   stopWatches();
   const w = (c, fn, q) => unsubs.push(B.watch(c, rows => { fn(rows); softRender(); afterData(); }, q));
@@ -820,16 +860,18 @@ function startWatches() {
   w('notices', r => S.notices = r);
   if (S.role === 'teacher') {
     w('quizzes', r => S.quizzes = r); w('students', r => S.students = r); w('quizKeys', r => { S.keys = {}; r.forEach(k => S.keys[k.id] = k.answers); }); w('results', r => S.results = r); w('grades', r => { S.grades = {}; r.forEach(g => S.grades[g.id] = g); }); watchAtt();
+    hk = setInterval(housekeep, 30000); setTimeout(housekeep, 4000);
   } else {
     const q = ['email', S.user.email];
     w('quizzes', r => S.quizzes = r, ['status', 'live']);
-    w('students', r => { S.me = r[0] || null; S.meLoaded = true; }, q); w('results', r => S.results = r, q); w('attendance', r => S.att = r, q);
+    w('schedule', r => S.sched = r); w('students', r => { S.me = r[0] || null; S.meLoaded = true; setTimeout(flushPending, 800); }, q); w('results', r => S.results = r, q); w('attendance', r => S.att = r, q);
   }
 }
 function watchAtt() {
   attUnsub && attUnsub(); S.attLoaded = false;
   attUnsub = B.watch('attendance', rows => { if (!S.attLoaded) { S.attDraft = {}; rows.forEach(r => S.attDraft[r.sid] = r.status); S.attLoaded = true; softRender(); } }, ['date', S.attDate]);
 }
+CHG.schedToggle = el => { const d = S.draft; if (d.sched && !d.st) { const n = new Date(Date.now() + 3600000); n.setMinutes(0, 0, 0); d.st = toLocalInput(n.getTime()); d.en = toLocalInput(n.getTime() + (+d.mins || 10) * 60000 + 30 * 60000); } render(); };
 CHG.attDate = el => { S.attDate = el.value || todayStr(); S.attDraft = {}; watchAtt(); render(); };
 
 /* ---------- marking: grades are teacher-only; students see a result only after release ---------- */
@@ -885,12 +927,19 @@ let timer = null, submitting = false, retries = 0;
 const attKey = () => `sap_att_${S.attempt.quizId}_${S.me.id}`;
 const persist = () => { const a = { ...S.attempt }; delete a.anim; lsSet(attKey(), JSON.stringify(a)); };
 ACT.intro = el => { const q = quizById(el.dataset.id); if (q) openModal(introSheet(q)); };
+ACT.introS = async el => {   // scheduled test: the server only gives the questions inside the open window
+  const id = el.dataset.id; let q = null;
+  try { q = await B.get('quizzes', id); } catch (e) { console.error(e); }
+  if (!q || !isOpenNow(q)) return toast('This test is not open yet. Please wait a moment and try again.', true);
+  S.sq[id] = q; openModal(introSheet(q));
+};
 ACT.begin = el => {
   closeModal(); const q = quizById(el.dataset.id);
-  if (!q || q.status !== 'live') return toast('This quiz is no longer live', true);
+  if (!q || !isOpenNow(q)) return toast('This quiz is no longer live', true);
   if (S.results.find(r => r.quizId === q.id)) return toast(t('done'));
+  if (getPend().some(p => p.res.quizId === q.id)) return toast('Your answers are saved and waiting to be sent', true);
   let a = null; try { a = JSON.parse(lsGet(`sap_att_${q.id}_${S.me.id}`)); } catch { }
-  if (!a) a = { quizId: q.id, quiz: q, imgs: {}, cp: 0, order: shuffleSeed(q.questions.map((_, i) => i), S.me.id + q.id), answers: {}, i: 0, endAt: Date.now() + q.mins * 60000, sw: 0 };
+  if (!a) a = { quizId: q.id, quiz: q, imgs: {}, cp: 0, order: shuffleSeed(q.questions.map((_, i) => i), S.me.id + q.id), answers: {}, i: 0, endAt: Math.min(Date.now() + q.mins * 60000, q.status === 'scheduled' ? q.endAt : Infinity), sw: 0 };
   a.imgs = a.imgs || {}; a.anim = true; S.attempt = a; persist(); retries = 0; render(); clearInterval(timer); timer = setInterval(tick, 500);
 };
 function tick() {
@@ -899,7 +948,14 @@ function tick() {
   const rem = Math.max(0, a.endAt - Date.now()), m = Math.floor(rem / 60000), s = Math.floor(rem % 60000 / 1000);
   const el = $('#tm'); if (el) el.textContent = `${m}:${String(s).padStart(2, '0')}`;
   const r = $('#tring'); if (r) { r.style.strokeDashoffset = 157 * (1 - rem / (q.mins * 60000)); r.style.stroke = rem < 60000 ? 'var(--coral)' : 'var(--mint)'; }
-  if (rem <= 0) submitAttempt(true);
+  if (rem <= 0) {
+    const hasW = q.questions.some(isWritten);
+    if (!hasW) submitAttempt(true);   // quiz (MCQ only): auto-submit exactly when time is up
+    else {                            // written paper: student submits by hand; hard stop only after the closing time of a scheduled test
+      if (!a.tu) { a.tu = 1; persist(); toast('Time is up. Please submit your paper now.', true); }
+      if (q.status === 'scheduled' && Date.now() > q.endAt + 8 * 60000) submitAttempt(true);
+    }
+  }
 }
 ACT.pick = el => { const a = S.attempt; a.answers[a.order[a.i]] = +el.dataset.j; a.anim = false; persist(); render(); };
 ACT.nextq = () => { const a = S.attempt; if (a.i < a.order.length - 1) { a.i++; a.anim = true; persist(); render(); scrollTo(0, 0); } };
@@ -919,6 +975,39 @@ document.addEventListener('change', async e => {
 });
 ACT.rmImg = el => { const a = S.attempt; a.imgs[+el.dataset.k].splice(+el.dataset.n, 1); persist(); a.anim = false; render(); };
 ACT.doSubmit = () => submitAttempt(false);
+/* ---------- safe sending: answers are kept on the phone until the server confirms ---------- */
+const pendKey = () => `sap_pend_${S.me ? S.me.id : 'x'}`;
+const getPend = () => { try { return JSON.parse(lsGet(pendKey()) || '[]'); } catch { return []; } };
+const setPend = l => { try { l.length ? localStorage.setItem(pendKey(), JSON.stringify(l)) : localStorage.removeItem(pendKey()); } catch { toast('Phone storage is full. Do not close this page.', true); } };
+const withTimeout = (p, ms = 15000) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(Object.assign(new Error('timeout'), { code: 'timeout' })), ms))]);
+async function sendOne(it) {
+  try {
+    if (it.imgBytes && !it.imgDone) {
+      try { await withTimeout(B.set('answerImages', it.id, { quizId: it.res.quizId, sid: it.res.sid, email: it.res.email, imgs: it.imgs, at: Date.now() })); it.imgDone = true; }
+      catch (e) { if (e.code === 'permission-denied') { const ex = await withTimeout(B.get('answerImages', it.id)).catch(() => null); if (ex) it.imgDone = true; else return 'rejected'; } else throw e; }
+    }
+    await withTimeout(B.set('results', it.id, it.res)); return 'ok';
+  } catch (e) {
+    if (e.code === 'permission-denied') { const ex = await withTimeout(B.get('results', it.id)).catch(() => null); return ex ? 'ok' : 'rejected'; }
+    console.error(e); return 'retry';
+  }
+}
+let flushing = false;
+async function flushPending() {
+  if (flushing || !S.me || S.role !== 'student') return; const list = getPend(); if (!list.length) return; flushing = true;
+  try {
+    const keep = []; let sent = 0;
+    for (const it of list) {
+      const r = await sendOne(it);
+      if (r === 'ok') { sent++; if (DEMO) { const ks = await B.list('quizKeys'), k = ks.find(x => x.id === it.res.quizId), q = quizById(it.res.quizId); if (k && q) markResult({ ...it.res, id: it.id }, q, k.answers); } }
+      else if (r === 'rejected') toast(`"${it.res.title}" had already closed, so your answers could not be sent. Please tell your teacher.`, true);
+      else keep.push(it);
+    }
+    setPend(keep); if (sent) { toast(sent > 1 ? `${sent} answer sheets sent` : 'Your answers were sent'); confetti(); } softRender();
+  } finally { flushing = false; }
+}
+ACT.retryPend = () => { toast('Sending…'); flushPending(); };
+window.addEventListener('online', () => setTimeout(flushPending, 500)); setInterval(flushPending, 20000);
 async function submitAttempt(auto) {
   if (submitting || !S.attempt) return; submitting = true; closeModal();
   const a = S.attempt, q = a.quiz, me = S.me, key = attKey(), id = `${q.id}_${me.id}`;
@@ -927,17 +1016,16 @@ async function submitAttempt(auto) {
   const imgBytes = Object.values(imgs).flat().reduce((n, u) => n + u.length, 0);
   if (imgBytes > 900000) { submitting = false; return toast('Photos are too large. Remove one or two and try again.', true); }
   const res = { quizId: q.id, sid: me.id, email: me.email, name: me.name, roll: me.roll, grade: me.grade, title: q.title, subject: q.subject, answers, total: q.total, status: 'submitted', at: Date.now(), sw: a.sw || 0, cp: a.cp || 0 };
-  try {
-    if (imgBytes) await B.set('answerImages', id, { quizId: q.id, sid: me.id, email: me.email, imgs, at: Date.now() });
-    await B.set('results', id, res);
-    try { localStorage.removeItem(key); } catch { }
-    clearInterval(timer); S.attempt = null; S.route = 'home'; submitting = false; render(); openModal(doneSheet()); confetti();
+  const it = { id, res, imgs: imgBytes ? imgs : {}, imgBytes };
+  setPend([...getPend().filter(p => p.id !== id), it]);      // saved on the phone first
+  try { localStorage.removeItem(key); } catch { }
+  clearInterval(timer); S.attempt = null; S.route = 'home'; submitting = false; render(); toast(auto ? 'Time is up. Submitting…' : 'Submitting…');
+  const r = await sendOne(it); const rest = getPend().filter(p => p.id !== id);
+  if (r === 'ok') {
+    setPend(rest); openModal(doneSheet()); confetti();
     if (DEMO) { const ks = await B.list('quizKeys'); const k = ks.find(x => x.id === q.id); if (k) markResult({ ...res, id }, q, k.answers); }
-  } catch (e) {
-    console.error(e); submitting = false;
-    if (++retries > 5) { toast('Could not submit. Please tell your teacher.', true); return; }
-    toast('Network issue. Retrying…', true); setTimeout(() => submitAttempt(auto), 3000);
-  }
+  } else if (r === 'rejected') { setPend(rest); toast('This quiz was closed, so the answers could not be sent. Please tell your teacher.', true); }
+  else { setPend([...rest, it]); openModal(queuedSheet()); softRender(); }
 }
 /* ---------- copy protection (deters casual copying; cannot stop a phone camera or screenshot) ---------- */
 const bump = () => { if (!S.attempt) return; S.attempt.cp = (S.attempt.cp || 0) + 1; persist(); toast('Copying is disabled during the quiz', true); };
@@ -960,14 +1048,29 @@ document.addEventListener('visibilitychange', () => {
 });
 ACT.review = el => { const r = S.results.find(x => x.id === el.dataset.id); if (r) openModal(reviewSheet(r)); };
 
+/* ===================== SCHEDULE (auto live / auto stop) ===================== */
+const schedDoc = (id, q) => ({ title: q.title, subject: q.subject, grade: q.grade, mins: q.mins, total: q.total, n: q.questions.length, startAt: q.startAt, endAt: q.endAt });
+async function syncSched(id, q) { try { if (q.status === 'scheduled') await B.set('schedule', id, schedDoc(id, q)); else await B.del('schedule', id); } catch (e) { console.error(e); } }
+async function housekeep() {   // teacher app open: tidy scheduled tests that have finished
+  if (S.role !== 'teacher') return;
+  for (const q of S.quizzes) if (q.status === 'scheduled' && Date.now() > q.endAt + 15 * 60000) { try { await B.set('quizzes', q.id, { status: 'closed' }, true); await B.del('schedule', q.id); } catch (e) { console.error(e); } }
+}
+let sig = '';
+setInterval(() => {   // countdowns + automatic open/close on screen
+  document.querySelectorAll('.cd').forEach(el => { el.textContent = cdText(+el.dataset.t - Date.now()); });
+  const list = S.role === 'teacher' ? S.quizzes.filter(q => q.status === 'scheduled') : (S.sched || []);
+  const s2 = list.map(q => q.id + ':' + (Date.now() >= q.startAt) + ':' + (Date.now() >= q.endAt)).join('|');
+  if (s2 !== sig) { const first = sig === ''; sig = s2; if (!first && !S.attempt) softRender(); }
+}, 1000);
+
 /* ===================== TEACHER: QUIZ EDITOR ===================== */
 const blankQ = () => ({ t: 'm', q: '', o: ['', '', '', ''], a: 0, m: 1, ma: '' });
-const newDraft = () => ({ title: '', subject: subjectsList()[0], grade: 'All', mins: 10, reveal: true, hold: false, questions: [blankQ()] });
+const newDraft = () => ({ title: '', subject: subjectsList()[0], grade: 'All', mins: 10, reveal: true, hold: false, sched: false, st: '', en: '', questions: [blankQ()] });
 ACT.newQuiz = () => { S.draft = newDraft(); S.route = 'quizEdit'; render(); scrollTo(0, 0); };
 ACT.editQuiz = async el => {
   const q = quizById(el.dataset.id), key = S.keys[q.id] || [];
   if (S.results.some(r => r.quizId === q.id) && !await ask('This quiz already has results. Changing questions may affect marks. Edit anyway?')) return;
-  S.draft = { id: q.id, status: q.status, createdAt: q.createdAt, title: q.title, subject: q.subject, grade: q.grade, mins: q.mins, reveal: !!q.reveal, hold: !!q.hold, questions: q.questions.map((x, i) => x.type === 'written' ? { t: 'w', q: x.q, o: ['', '', '', ''], a: 0, m: x.m, ma: typeof key[i] === 'string' ? key[i] : '' } : { t: 'm', q: x.q, o: [0, 1, 2, 3].map(j => x.o[j] || ''), a: typeof key[i] === 'number' ? key[i] : 0, m: x.m, ma: '' }) };
+  S.draft = { id: q.id, status: q.status, createdAt: q.createdAt, title: q.title, subject: q.subject, grade: q.grade, mins: q.mins, reveal: !!q.reveal, hold: !!q.hold, sched: q.status === 'scheduled', st: q.startAt ? toLocalInput(q.startAt) : '', en: q.endAt ? toLocalInput(q.endAt) : '', questions: q.questions.map((x, i) => x.type === 'written' ? { t: 'w', q: x.q, o: ['', '', '', ''], a: 0, m: x.m, ma: typeof key[i] === 'string' ? key[i] : '' } : { t: 'm', q: x.q, o: [0, 1, 2, 3].map(j => x.o[j] || ''), a: typeof key[i] === 'number' ? key[i] : 0, m: x.m, ma: '' }) };
   S.route = 'quizEdit'; render(); scrollTo(0, 0);
 };
 ACT.qtype = el => { S.draft.questions[+el.dataset.i].t = el.dataset.v; render(); };
@@ -991,7 +1094,8 @@ ACT.bulkAdd = () => {
   const d = S.draft; if (d.questions.length === 1 && !d.questions[0].q.trim()) d.questions = []; d.questions.push(...qs); render(); toast(`${qs.length} questions added`);
 };
 ACT.saveQuiz = async el => {
-  const d = S.draft, live = el.dataset.live === '1';
+  const d = S.draft, mode = el.dataset.live, live = mode === '1', sch = mode === '2';
+  let st = 0, en = 0; if (sch) { st = new Date(d.st).getTime(); en = new Date(d.en).getTime(); if (!d.st || !d.en || isNaN(st) || isNaN(en)) return toast('Please set both the opening and closing date/time', true); if (st < Date.now() - 60000) return toast('Opening time is in the past', true); if (en <= st) return toast('Closing time must be after the opening time', true); if ((en - st) / 60000 < Math.max(1, +d.mins || 10)) return toast('The open window is shorter than the time limit', true); }
   if (!d.title.trim()) return toast('Please enter a title', true);
   const qs = [], ans = [];
   for (const [i, q] of d.questions.entries()) {
@@ -1003,13 +1107,15 @@ ACT.saveQuiz = async el => {
     ans.push(opts.findIndex(o => o.j === q.a)); qs.push({ q: q.q.trim(), o: opts.map(o => o.x), m: Math.max(1, +q.m || 1) });
   }
   const id = d.id || 'q_' + uid();
-  await B.set('quizzes', id, { title: d.title.trim(), subject: d.subject, grade: d.grade, mins: Math.max(1, +d.mins || 10), reveal: !!d.reveal, hold: !!d.hold, status: live ? 'live' : (d.status || 'draft'), createdAt: d.createdAt || Date.now(), total: qs.reduce((a, q) => a + q.m, 0), questions: qs });
-  await B.set('quizKeys', id, { answers: ans });
-  S.draft = null; S.route = 'quizzes'; render(); scrollTo(0, 0); toast(live ? 'Quiz is live' : 'Draft saved');
+  const status = sch ? 'scheduled' : live ? 'live' : (d.status === 'scheduled' ? 'draft' : (d.status || 'draft'));
+  const doc = { title: d.title.trim(), subject: d.subject, grade: d.grade, mins: Math.max(1, +d.mins || 10), reveal: !!d.reveal, hold: !!d.hold, status, createdAt: d.createdAt || Date.now(), total: qs.reduce((a, q) => a + q.m, 0), questions: qs };
+  if (sch) { doc.startAt = st; doc.endAt = en; }
+  await B.set('quizzes', id, doc); await B.set('quizKeys', id, { answers: ans }); await syncSched(id, doc);
+  S.draft = null; S.route = 'quizzes'; render(); scrollTo(0, 0); toast(sch ? `Scheduled for ${fmtWhen(st)}` : live ? 'Quiz is live' : 'Draft saved');
 };
-ACT.qstatus = async el => { if (el.dataset.v === 'closed' && !await ask('Stop this quiz? Students who have not submitted yet will not be able to submit.')) return; await B.set('quizzes', el.dataset.id, { status: el.dataset.v }, true); toast(el.dataset.v === 'live' ? 'Quiz is live' : 'Quiz stopped'); };
-ACT.dupQuiz = async el => { const q = quizById(el.dataset.id), id = 'q_' + uid(); const { id: _, ...rest } = q; await B.set('quizzes', id, { ...rest, title: q.title + ' (copy)', status: 'draft', createdAt: Date.now() }); await B.set('quizKeys', id, { answers: S.keys[q.id] || [] }); toast('Quiz duplicated'); };
-ACT.delQuiz = async el => { if (!await ask('Delete this quiz and all its results?')) return; const id = el.dataset.id; for (const r of S.results.filter(r => r.quizId === id)) await B.del('results', r.id); await B.del('quizKeys', id); await B.del('quizzes', id); toast('Deleted'); };
+ACT.qstatus = async el => { if (el.dataset.v === 'closed' && !await ask('Stop this quiz? Students who have not submitted yet will not be able to submit.')) return; await B.set('quizzes', el.dataset.id, { status: el.dataset.v, startAt: null, endAt: null }, true); await B.del('schedule', el.dataset.id); toast(el.dataset.v === 'live' ? 'Quiz is live' : el.dataset.v === 'draft' ? 'Schedule cancelled' : 'Quiz stopped'); };
+ACT.dupQuiz = async el => { const q = quizById(el.dataset.id), id = 'q_' + uid(); const { id: _, startAt: _s, endAt: _e, ...rest } = q; await B.set('quizzes', id, { ...rest, title: q.title + ' (copy)', status: 'draft', createdAt: Date.now() }); await B.set('quizKeys', id, { answers: S.keys[q.id] || [] }); toast('Quiz duplicated'); };
+ACT.delQuiz = async el => { if (!await ask('Delete this quiz and all its results?')) return; const id = el.dataset.id, rs = S.results.filter(r => r.quizId === id); await bankResults(rs); for (const r of rs) { await B.del('results', r.id); await B.del('grades', r.id); await B.del('answerImages', r.id); } await B.del('quizKeys', id); await B.del('quizzes', id); await B.del('schedule', id); await B.del('board', id); toast('Deleted'); };
 
 /* ===================== TEACHER: RESULTS ===================== */
 ACT.resSel = el => { S.resQuiz = el.dataset.id; render(); };
@@ -1032,12 +1138,78 @@ ACT.cardMerit = async () => {
 };
 
 
+/* ---- student: own result card and class result ---- */
+const getBoard = async id => { try { return await B.get('board', id); } catch { return null; } };
+ACT.myCard = async el => {
+  const r = S.results.find(x => x.id === el.dataset.id); if (!r || r.status !== 'released' || !S.me) return; toast('Creating your card…');
+  const b = await getBoard(r.quizId), me = b && (b.rows || []).find(x => x.sid === S.me.id);
+  const c = await drawResultCard({ school: schoolName(), name: S.me.name, grade: S.me.grade || '', roll: S.me.roll, title: r.title, subject: r.subject, date: fmtDate(r.at), score: r.score, total: r.total, pass: passPct(), rank: me ? me.rank : 0, outOf: me ? b.rows.length : 0 });
+  await showCard(c, `Result card - ${r.title}.png`.replace(/[^\w.\- ]/g, ''), `${r.title}`);
+};
+ACT.classRes = async el => {
+  const r = S.results.find(x => x.id === el.dataset.id); if (!r) return; const b = await getBoard(r.quizId);
+  if (!b || !(b.rows || []).length) return toast('Your teacher has not announced the class result yet.', true);
+  openModal(classSheet(b, r));
+};
+/* ---- teacher: announce / hide class result ---- */
+ACT.announce = async () => {
+  const q = quizById(S.resQuiz); if (!q) return; const rows = resRows(); if (!rows.length) return toast('No graded results to announce yet', true);
+  const left = resultData().rows.filter(r => !r.graded).length;
+  if (!await ask(`Show the class result (${rows.length} students) to students who have a released result?${left ? ` ${left} not graded yet will not be included.` : ''}`)) return;
+  await B.set('board', q.id, { quizId: q.id, title: q.title, subject: q.subject, grade: q.grade, at: Date.now(), rows: rows.map(r => ({ sid: r.sid, name: r.name, roll: r.roll, grade: r.grade || '', score: r.score, total: r.total, p: r.p, rank: r.rank })) });
+  await B.set('quizzes', q.id, { announcedAt: Date.now() }, true); toast('Class result announced');
+};
+ACT.unannounce = async () => { const q = quizById(S.resQuiz); if (!q || !await ask('Hide the class result from students?')) return; await B.del('board', q.id); await B.set('quizzes', q.id, { announcedAt: null }, true); toast('Class result hidden'); };
+
+/* ---- teacher: restart XP / level / stars / average (quiz results and attendance stay in your records) ---- */
+ACT.resetStu = async el => {
+  const s = S.students.find(x => x.id === el.dataset.id); if (!s) return;
+  if (!await ask(`Restart ${s.name}'s XP, level, stars and quizzes done from zero? Average marks, quiz results and attendance stay as they are.`)) return;
+  await B.set('students', s.id, { resetAt: Date.now(), abank: s.abank || s.bank || { n: 0, sp: 0 }, bank: { n: 0, sp: 0, stars: 0 } }, true); toast('XP and level restarted');
+};
+ACT.resetAllStu = async () => {
+  if (!S.students.length) return;
+  if (!await ask(`Restart XP, level, stars and quizzes done for ALL ${S.students.length} students from zero? Average marks, quiz results and attendance stay as they are.`)) return;
+  const now = Date.now(); for (let i = 0; i < S.students.length; i += 15) await Promise.all(S.students.slice(i, i + 15).map(s => B.set('students', s.id, { resetAt: now, abank: s.abank || s.bank || { n: 0, sp: 0 }, bank: { n: 0, sp: 0, stars: 0 } }, true)));
+  closeModal(); toast('All students restarted');
+};
+
+/* ---- keep each student's XP / stars / average when old results are deleted ---- */
+async function bankResults(list) {   // before deleting results: remember their XP/stars (bank) and their marks for the average (abank)
+  const by = {}; list.filter(r => r.status === 'released' && r.total).forEach(r => { const s = S.students.find(x => x.id === r.sid), p = Math.round(r.score / r.total * 100), inXp = (r.at || 0) >= ((s || {}).resetAt || 0); const o = (by[r.sid] = by[r.sid] || { n: 0, sp: 0, stars: 0, an: 0, asp: 0 }); o.an++; o.asp += p; if (inXp) { o.n++; o.sp += p; o.stars += starsOf(p, passPct()); } });
+  for (const [sid, add] of Object.entries(by)) { const s = S.students.find(x => x.id === sid); if (!s) continue; const b = s.bank || { n: 0, sp: 0, stars: 0 }, ab = s.abank || s.bank || { n: 0, sp: 0 }; await B.set('students', sid, { bank: { n: b.n + add.n, sp: b.sp + add.sp, stars: b.stars + add.stars }, abank: { n: ab.n + add.an, sp: ab.sp + add.asp } }, true); }
+}
+
+/* ---- teacher: backup & restore ---- */
+const BK_COLS = ['meta', 'students', 'quizzes', 'quizKeys', 'results', 'grades', 'attendance', 'notices', 'schedule', 'board'];
+ACT.backup = async () => {
+  toast('Preparing backup…'); const data = {};
+  try { for (const c of BK_COLS) data[c] = await B.list(c); } catch (e) { console.error(e); return toast('Backup failed. Check internet and try again.', true); }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'sap', v: 1, at: Date.now(), data })], { type: 'application/json' })); a.download = `school-backup-${todayStr()}.json`; document.body.appendChild(a); a.click(); a.remove();
+  toast(`Backup saved (${Object.values(data).reduce((n, l) => n + l.length, 0)} records)`);
+};
+ACT.restorePick = () => { const f = $('#restoreFile'); if (f) f.click(); };
+CHG.restoreFile = async el => {
+  const file = el.files[0]; el.value = ''; if (!file) return; let j;
+  try { j = JSON.parse(await file.text()); if (j.app !== 'sap' || !j.data) throw 0; } catch { return toast('This is not a valid backup file', true); }
+  const n = Object.values(j.data).reduce((x, l) => x + l.length, 0);
+  if (!await ask(`Restore ${n} records from the backup of ${new Date(j.at).toLocaleDateString('en-GB')}? Records with the same ID will be overwritten.`)) return;
+  toast('Restoring… please wait'); let done = 0;
+  try {
+    for (const c of BK_COLS) {
+      const list = j.data[c] || [];
+      for (let i = 0; i < list.length; i += 15) await Promise.all(list.slice(i, i + 15).map(async d => { const { id, ...rest } = d; if (c === 'students' && rest.email && rest.code) { try { await B.createUser(rest.email, codeToPw(rest.code)); } catch (e) { /* account already exists */ } } await B.set(c, id, rest); done++; }));
+    }
+    toast(`Restored ${done} records`);
+  } catch (e) { console.error(e); toast('Restore stopped: ' + (e.code || e.message), true); }
+};
+
 /* ---- teacher: free up space ---- */
 const cleanCut = () => { const d = +($('#cleanAge') || {}).value; return { days: d, ts: d ? Date.now() - d * 864e5 : Infinity, label: d ? `older than ${d} days` : 'ALL' }; };
 async function delMany(items, fn) { let n = 0; for (const it of items) { try { await fn(it); n++; } catch (e) { console.error(e); } } return n; }
 ACT.cleanImages = async () => { const { ts, label } = cleanCut(); const list = (await B.list('answerImages')).filter(r => (r.at || 0) < ts); if (!list.length) return toast('No photos to delete'); if (!await ask(`Delete ${list.length} answer photo set(s) (${label})? Marks and written answers stay.`)) return; const n = await delMany(list, r => B.del('answerImages', r.id)); S.gradeImgsLoaded = false; toast(`${n} photo set(s) deleted`); };
 ACT.cleanAtt = async () => { const { days, label } = cleanCut(), cut = new Date(Date.now() - days * 864e5).toISOString().slice(0, 10); const list = (await B.list('attendance')).filter(r => !days || (r.date || '') < cut); if (!list.length) return toast('No attendance to delete'); if (!await ask(`Delete ${list.length} attendance record(s) (${label})?`)) return; const n = await delMany(list, r => B.del('attendance', r.id)); toast(`${n} record(s) deleted`); };
-ACT.cleanResults = async () => { const { ts, label } = cleanCut(); const list = S.results.filter(r => (r.at || 0) < ts); if (!list.length) return toast('No results to delete'); if (!await ask(`Delete ${list.length} result(s) (${label}) with their grades and photos? Students will lose these from XP, stars and average. This cannot be undone.`)) return; const n = await delMany(list, async r => { await B.del('results', r.id); await B.del('grades', r.id); await B.del('answerImages', r.id); }); toast(`${n} result(s) deleted`); };
+ACT.cleanResults = async () => { const { ts, label } = cleanCut(); const list = S.results.filter(r => (r.at || 0) < ts); if (!list.length) return toast('No results to delete'); if (!await ask(`Delete ${list.length} result(s) (${label}) with their grades and photos? Student XP, level, stars and average are kept. The marks and answers of these results are removed and this cannot be undone.`)) return; await bankResults(list); for (const qid of new Set(list.map(r => r.quizId))) { try { await B.del('board', qid); await B.set('quizzes', qid, { announcedAt: null }, true); } catch { } } const n = await delMany(list, async r => { await B.del('results', r.id); await B.del('grades', r.id); await B.del('answerImages', r.id); }); toast(`${n} result(s) deleted`); };
 
 /* ===================== TEACHER: STUDENTS ===================== */
 async function createStudents(list, grade) {
@@ -1099,7 +1271,7 @@ ACT.delNotice = async el => { if (await ask('Delete this notice?')) await B.del(
     B = DEMO ? DemoDB : await makeFirebase(); await B.init();
     B.onAuth(u => {
       S.user = u; S.loading = false;
-      if (!u) { stopWatches(); Object.assign(S, { role: null, me: null, meLoaded: false, students: [], quizzes: [], keys: {}, results: [], notices: [], att: [], grades: {}, attempt: null, route: 'home', settings: null }); closeModal(); render(); return; }
+      if (!u) { stopWatches(); Object.assign(S, { role: null, me: null, meLoaded: false, students: [], quizzes: [], keys: {}, results: [], notices: [], att: [], grades: {}, sched: [], sq: {}, attempt: null, route: 'home', settings: null }); closeModal(); render(); return; }
       S.role = isTeacherEmail(u.email) ? 'teacher' : 'student'; S.route = 'home'; startWatches(); render();
     });
   } catch (e) { console.error(e); S.loading = false; app.innerHTML = `<div class="login"><div class="card c" style="max-width:420px"><div style="font-size:3rem">⚠️</div><h2>Connection problem</h2><p class="mut">Please check your Firebase config and internet connection.<br><small>${esc(e.message || e)}</small></p></div></div>`; }
@@ -1148,7 +1320,12 @@ function drawMedal(x, cx, cy, r, rank) {
 }
 function avatarDot(x, cx, cy, r, name) { x.fillStyle = colorOf(name); x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.fill(); x.fillStyle = '#10183a'; x.font = CF(700, r * .8); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(initials(name), cx, cy + 2); x.textBaseline = 'alphabetic'; x.textAlign = 'left'; }
 function pill(x, text, cx, cy, w, h, color, filled) { rrect(x, cx - w / 2, cy - h / 2, w, h, h / 2); x.fillStyle = filled ? color : color + '2e'; x.fill(); x.strokeStyle = color; x.lineWidth = 2; x.stroke(); x.fillStyle = filled ? '#04210f' : color; x.font = CF(700, h * .42); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, cx, cy + 2); x.textBaseline = 'alphabetic'; x.textAlign = 'left'; }
-function cardFooter({ x, W, H }, school) { x.strokeStyle = CC.line; x.lineWidth = 2; x.beginPath(); x.moveTo(60, H - 86); x.lineTo(W - 60, H - 86); x.stroke(); x.fillStyle = CC.mut; x.font = CF(500, 22); x.textAlign = 'center'; x.fillText(`${school}  ·  Generated ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`, W / 2, H - 42); x.textAlign = 'left'; }
+function cardFooter({ x, W, H }, school, verified) {
+  x.strokeStyle = CC.line; x.lineWidth = 2; x.beginPath(); x.moveTo(60, H - 86); x.lineTo(W - 60, H - 86); x.stroke(); x.textAlign = 'center';
+  if (verified) { x.font = CF(700, 26); const w = x.measureText(verified).width, cx0 = W / 2 - w / 2 - 26; x.fillStyle = CC.mint; x.beginPath(); x.arc(cx0, H - 48, 15, 0, Math.PI * 2); x.fill(); x.strokeStyle = '#04210f'; x.lineWidth = 4; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(cx0 - 7, H - 48); x.lineTo(cx0 - 2, H - 42); x.lineTo(cx0 + 8, H - 55); x.stroke(); x.fillStyle = CC.tx; x.fillText(verified, W / 2 + 12, H - 40); }
+  else { x.fillStyle = CC.mut; x.font = CF(500, 22); x.fillText(`${school}  ·  Generated ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`, W / 2, H - 42); }
+  x.textAlign = 'left';
+}
 
 /* ---------- single quiz result card (1080x1350) ---------- */
 async function drawResultCard(d) {
@@ -1163,9 +1340,9 @@ async function drawResultCard(d) {
   x.textAlign = 'center'; x.fillStyle = CC.tx; x.font = CF(700, 130); x.fillText(p + '%', cx, cy + 30); x.fillStyle = CC.mut; x.font = CF(600, 36); x.fillText(`${d.score} / ${d.total} marks`, cx, cy + 90);
   const st = starsOf(p, d.pass); for (let i = 0; i < 3; i++) starShape(x, cx + (i - 1) * 96, 1040, 40, i < st);
   pill(x, ok ? 'PASSED' : 'KEEP PRACTISING', cx, 1130, ok ? 300 : 440, 72, col, true);
-  if (d.rank) { x.fillStyle = CC.tx; x.font = CF(600, 34); x.fillText(`Class rank  #${d.rank}  of ${d.outOf}`, cx, 1215); }
+  if (d.rank) { x.textAlign = 'center'; x.fillStyle = CC.tx; x.font = CF(600, 34); x.fillText(`Class rank  #${d.rank}  of ${d.outOf}`, cx, 1215); }
   if (d.remark) { x.fillStyle = CC.mut; x.font = CF(500, 26); wrapText(x, '“' + d.remark + '”', cx, d.rank ? 1255 : 1215, 860, 34, 2); }
-  x.textAlign = 'left'; cardFooter(cv, d.school); return cv.c;
+  x.textAlign = 'left'; cardFooter(cv, d.school, 'Verified By School Head Master'); return cv.c;
 }
 
 /* ---------- parent report card (1080x1800) ---------- */
